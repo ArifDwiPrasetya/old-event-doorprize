@@ -2,10 +2,11 @@
 import { ref, watch, defineProps, defineEmits, onMounted } from "vue";
 import { IconPlus, IconMinus } from "@tabler/icons-vue";
 
-const emit = defineEmits(["update:updatePrize"]);
+const emit = defineEmits(["update:updatePrize", "update:loadPrize"]);
 
 const props = defineProps({
     display: Boolean,
+    loadPrize: Boolean,
     dataPrizes: Object,
 });
 
@@ -19,7 +20,7 @@ const joinData = () => {
         hadiahList.value.push({
             id: data.id,
             nama: data.prize_name,
-            image: null,
+            new_image: null,
             preview: "",
             kuota: data.quantity,
             status: "old",
@@ -51,7 +52,7 @@ const removeRow = (index) => {
     }
     if (hadiahList.value[index].status === "new")
         hadiahList.value.splice(index, 1);
-    if (hadiahList.value[index].status === "old")
+    else if (hadiahList.value[index].status === "old")
         hadiahList.value[index].status = "deleted";
     console.log(hadiahList.value);
 };
@@ -65,16 +66,7 @@ const handleFileChange = (e, index) => {
 
 // Fungsi untuk filter dan kirim data valid ke parent
 function sendPrize() {
-    console.log(hadiahList.value);
     const validHadiah = hadiahList.value;
-    // const validHadiah = hadiahList.value.filter(
-    //     (item) =>
-    //         (item.new_image !== null || item.default_image) &&
-    //         item.nama.trim() !== "" &&
-    //         item.kuota !== ""
-    // );
-    console.log("yang valid");
-    console.log(validHadiah);
     emit("update:updatePrize", validHadiah);
 }
 
@@ -85,6 +77,20 @@ watch(
         sendPrize();
     },
     { deep: true }
+);
+
+watch(
+    () => props.loadPrize,
+    (value) => {
+        if (value === true) {
+            hadiahList.value = [];
+            joinData();
+            console.log("load");
+            // console.log(props.dataPrizes);
+            console.log(hadiahList.value);
+            emit("update:loadPrize", false);
+        }
+    }
 );
 
 // watch(

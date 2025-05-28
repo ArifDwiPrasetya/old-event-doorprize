@@ -22,6 +22,7 @@ const fetchEvents = async () => {
     try {
         const response = await axios.get("/api/event");
         allEvents.value = response.data.data;
+        console.log(allEvents.value);
         eventPending.value = allEvents.value.filter(
             (event) => event.status === "pending"
         );
@@ -37,21 +38,13 @@ const fetchEvents = async () => {
             error.response?.data?.message || "Gagal memuat data event";
         console.error(error);
     }
-    // finally {
-    //     // isLoading.value = false;
-    // }
 };
 
 const postEvent = (data) => {
     const dataHadiah = prizeStore.prizes.flat();
+    const length = dataHadiah.length;
 
-    // prizeStore.prizes.flat().forEach((item, index) => {
-    //     console.log(item.nama);
-    // });
-    // prizeStore.resetPrize();
-    // console.log(dataHadiah);
-    // return;
-    if (Array.isArray(dataHadiah) && dataHadiah.length === 0) {
+    if (Array.isArray(dataHadiah) && length === 0) {
         iziToast.error({
             title: "Error",
             message: "Hadiah tidak boleh kosong!",
@@ -59,11 +52,11 @@ const postEvent = (data) => {
         });
         return;
     }
+
     const formData = new FormData();
 
     formData.append("title", data.title);
     formData.append("description", data.description);
-    // formData.append("hadiah", JSON.stringify(dataHadiah.value));
     dataHadiah.forEach((item, index) => {
         formData.append(`hadiah[${index}][name]`, item.nama);
         formData.append(`hadiah[${index}][qty]`, item.kuota);
@@ -95,6 +88,7 @@ const sendData = async (formData) => {
             position: "topRight",
         });
         prizeStore.resetPrize();
+        fetchEvents();
         showModal.value = false;
     } catch (error) {
         if (
@@ -122,7 +116,7 @@ const updateStatus = async (dataEvent) => {
                 },
             }
         );
-
+        fetchEvents();
         console.log("Berhasil kirim data:", response.data);
     } catch (error) {
         if (
@@ -130,6 +124,11 @@ const updateStatus = async (dataEvent) => {
             error.response.data &&
             error.response.data.message
         ) {
+            iziToast.error({
+                title: "Gagal Lauching",
+                message: "Sedang Ada Event Yang Berlangsung!",
+                position: "topRight",
+            });
             console.error("Error dari server:", error.response.data.message);
         } else {
             console.error("Request error:", error);
@@ -145,6 +144,7 @@ const deleteEvent = async (idEvent) => {
             },
         });
 
+        fetchEvents();
         console.log("Berhasil kirim data:", response.data);
     } catch (error) {
         if (
@@ -207,7 +207,7 @@ const showModal = ref(false);
             <div class="lable-history mt-3">Event History</div>
             <div class="row">
                 <div v-for="event in eventEnded" class="col-4">
-                    <CardEvent :dataEvent="event" />
+                    <CardEvent :dataEvent="event" @delete="deleteEvent" />
                 </div>
             </div>
         </div>

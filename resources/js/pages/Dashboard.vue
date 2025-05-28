@@ -1,5 +1,6 @@
 <script setup>
-import { ref, nextTick, onMounted, onBeforeMount } from "vue";
+import { ref, nextTick, onMounted, onBeforeMount, onUnmounted } from "vue";
+import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -7,15 +8,107 @@ import "swiper/css/autoplay";
 
 import { Navigation, Autoplay } from "swiper/modules";
 
-import picture from "../assets/prize.png";
+//Handle Modal Success Register ==========
+import SuccessModal from "../components/ModalHandleRegister.vue";
 
-const prizes = [
-    { id: 1, name: "Hadiah 1", image: picture },
-    { id: 2, name: "Hadiah 2", image: picture },
-    { id: 3, name: "Hadiah 3", image: picture },
-    { id: 4, name: "Hadiah 4", image: picture },
-];
+const dataModal = ref(null);
+const registerResult = ref(null);
 
+const showModal = (data) => {
+    dataModal.value.open(data); // kirim data ke modal
+};
+
+//========================================
+
+const dataEvent = ref("");
+const prizes = ref([]);
+
+const name = ref("");
+const nik = ref("");
+const hp = ref("");
+const address = ref("");
+
+onMounted(() => {
+    fetchEvent();
+});
+const fetchEvent = () => {
+    axios
+        .get("/api/event-ongoing")
+        .then((response) => {
+            if (response.data.length > 0) {
+                console.log(dataEvent.value);
+                dataEvent.value = response.data[0];
+                prizes.value = dataEvent.value.prizes || [];
+            } else {
+                dataEvent.value = null;
+            }
+        })
+        .catch((error) => {
+            console.error("Gagal mengambil data", error);
+        });
+};
+
+const sendData = async (device) => {
+    if (
+        name.value.trim() === "" ||
+        nik.value.length < 16 ||
+        hp.value.length < 11 ||
+        address.value === ""
+    ) {
+        iziToast.error({
+            title: "Error",
+            message: "Data Anda Tidak Valid!",
+            position: "topRight",
+        });
+        return;
+    }
+    try {
+        const response = await axios.post(
+            `/api/registration/${dataEvent.value.id}`,
+            {
+                fullname: name.value,
+                nik: nik.value,
+                phone_number: hp.value,
+                address: address.value,
+            },
+            {
+                headers: {
+                    Accept: "application/json",
+                },
+            }
+        );
+        console.log(response.data);
+        registerResult.value = response.data;
+        showModal(registerResult.value);
+        registerResult.value = null;
+        name.value = "";
+        nik.value = "";
+        hp.value = "";
+        address.value = "";
+        console.log(device);
+        if (device !== "phone") toggle();
+    } catch (error) {
+        if (
+            error.response &&
+            error.response.data &&
+            error.response.data.message
+        ) {
+            console.error("Error dari server:", error.response.data.message);
+        } else {
+            console.error("Request error:", error);
+        }
+    }
+};
+
+const sanitizeNik = (event) => {
+    nik.value = event.target.value.replace(/[^0-9]/g, "").slice(0, 16);
+};
+
+const sanitizeHp = (event) => {
+    hp.value = event.target.value.replace(/[^0-9]/g, "").slice(0, 13);
+};
+
+//Pengaturan Animasi
 const isHalf = ref(false);
 const showCard = ref(false);
 const resizeMode = ref(""); // 'expanding' or 'shrinking'
@@ -43,17 +136,21 @@ function toggle() {
 </script>
 
 <template>
-    <main>
+    <div v-if="dataEvent === ''">Loading</div>
+    <main v-else-if="dataEvent">
+        <SuccessModal ref="dataModal" />
         <!-- Container -->
         <div
             @click="checkClose"
             :class="['container-fluid', isHalf ? 'half' : 'full', resizeMode]"
+            :style="`background-image:url(${dataEvent.image_url}`"
         >
-            <div id="title">Gemilang Hari Tua</div>
-            <div id="description">Gebyar Undian Berhadiah !!!</div>
+            <div id="title">{{ dataEvent.title }}</div>
+            <div id="description">{{ dataEvent.description }}</div>
 
             <div class="swiper-section">
                 <Swiper
+                    v-if="prizes.length >= 1"
                     :modules="[Navigation, Autoplay]"
                     :slides-per-view="3"
                     :centered-slides="true"
@@ -69,7 +166,7 @@ function toggle() {
                         class="custom-slide"
                     >
                         <div class="prize-box">
-                            <img :src="prize.image" alt="Prize" />
+                            <img :src="prize.image_url" alt="Prize" />
                         </div>
                     </SwiperSlide>
                 </Swiper>
@@ -77,6 +174,64 @@ function toggle() {
             <button v-if="!isHalf" @click="toggle" class="btn-register">
                 Daftar Sekarang
             </button>
+        </div>
+
+        <!-- Tampilan HP -->
+        <div
+            class="phone-interface"
+            :style="`background-image:url(${dataEvent.image_url}`"
+        >
+            <div id="title">{{ dataEvent.title }}</div>
+            <div class="logo">
+                <img src="../assets/Logo.png" alt="Logo Event" />
+            </div>
+            <div class="form">
+                <div class="form-floating mb-3">
+                    <input
+                        v-model="name"
+                        type="text"
+                        class="form-control"
+                        id="floatingInput"
+                        placeholder="Nama"
+                    />
+                    <label for="floatingInput">Nama</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input
+                        v-model="nik"
+                        type="text"
+                        class="form-control"
+                        id="floatingNik"
+                        placeholder="Nik"
+                        maxlength="16"
+                        @input="sanitizeNik"
+                    />
+                    <label for="floatingNik">Nik</label>
+                </div>
+                <div class="form-floating mb-3 sm">
+                    <input
+                        v-model="hp"
+                        type="text"
+                        class="form-control"
+                        id="floatingHP"
+                        placeholder="Nomor HP"
+                        maxlength="13"
+                        @input="sanitizeHp"
+                    />
+                    <label for="floatingHP">Nomor HP</label>
+                </div>
+
+                <div class="form-floating">
+                    <textarea
+                        v-model="address"
+                        class="form-control"
+                        placeholder="Alamat"
+                        id="floatingTextarea"
+                    ></textarea>
+                    <label for="floatingTextarea">Alamat</label>
+                </div>
+            </div>
+            <button @click="sendData('phone')" class="btn-form">Daftar</button>
         </div>
 
         <!-- Card muncul jika showCard -->
@@ -88,6 +243,7 @@ function toggle() {
                 <div class="form">
                     <div class="form-floating mb-3">
                         <input
+                            v-model="name"
                             type="text"
                             class="form-control"
                             id="floatingInput"
@@ -97,29 +253,32 @@ function toggle() {
                     </div>
                     <div class="form-floating mb-3">
                         <input
+                            v-model="nik"
                             type="text"
                             class="form-control"
                             id="floatingNik"
                             placeholder="Nik"
                             maxlength="16"
-                            oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)"
+                            @input="sanitizeNik"
                         />
                         <label for="floatingNik">Nik</label>
                     </div>
                     <div class="form-floating mb-3 sm">
                         <input
+                            v-model="hp"
                             type="text"
                             class="form-control"
                             id="floatingHP"
                             placeholder="Nomor HP"
                             maxlength="13"
-                            oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13)"
+                            @input="sanitizeHp"
                         />
                         <label for="floatingHP">Nomor HP</label>
                     </div>
 
                     <div class="form-floating">
                         <textarea
+                            v-model="address"
                             class="form-control"
                             placeholder="Alamat"
                             id="floatingTextarea"
@@ -127,10 +286,13 @@ function toggle() {
                         <label for="floatingTextarea">Alamat</label>
                     </div>
                 </div>
-                <button @click="toggle" class="btn-form">Daftar</button>
+                <button @click="sendData" class="btn-form">Daftar</button>
             </div>
         </Transition>
     </main>
+    <div v-else>
+        <h1>Tidak Ada Event Berjalan</h1>
+    </div>
 </template>
 
 <style scoped>
@@ -268,15 +430,16 @@ function toggle() {
 }
 
 .swiper-container {
-    margin: 10% auto;
+    margin: 5% auto;
     /* background: rgba(20, 166, 159, 0.251); */
-    padding: 5% 0 4% 5%;
+    padding: 1% 2% 4% 5%;
     border-radius: 10px;
     max-width: 100%;
     overflow: hidden;
 }
 
 .custom-slide {
+    align-self: center;
     transition: transform 0.3s ease, opacity 0.3s ease;
     transform: scale(0.8);
     /* opacity: 0.6; */
@@ -289,7 +452,8 @@ function toggle() {
 }
 
 .prize-box {
-    width: fit-content;
+    /* width: fit-content; */
+    width: 100%;
 }
 
 img {
@@ -310,6 +474,7 @@ img {
     width: 30%;
 }
 
+/* Ukuran laptop standar, yg atas monitor */
 @media (max-width: 1440px) {
     #title {
         margin: 2% 0 0 5%;
@@ -318,7 +483,7 @@ img {
         margin: 1% 0 2% 6%;
     }
     .swiper-container {
-        margin: 0 0 5% 0;
+        margin: 0;
         padding: 5% 5% 4% 5%;
     }
 
@@ -342,6 +507,40 @@ img {
     }
     .btn-form {
         padding: 1% 0;
+    }
+}
+
+.phone-interface {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    /* Gaya khusus HP */
+    .container-fluid {
+        display: none;
+    }
+    .phone-interface {
+        display: block;
+        background-size: cover;
+        background-position: center;
+        width: 100%;
+        height: 100vh;
+    }
+    #title {
+        margin: 5% 0 0 0;
+        font-size: 2.5em;
+        font-weight: bolder;
+    }
+    .logo {
+        background-color: rgba(255, 255, 255, 0.744);
+        border-radius: 50%;
+    }
+    .form {
+        margin: 5%;
+    }
+    .btn-form {
+        font-weight: bolder;
+        padding: 2% 0;
     }
 }
 </style>

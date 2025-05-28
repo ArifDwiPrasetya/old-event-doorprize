@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('prize_winners', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('registration_id')->constrained()->onDelete('cascade');
+            $table->foreignId('registration_id')->constrained()->onDelete('cascade')->unique();
             $table->foreignId('prize_id')->constrained()->onDelete('cascade');
             $table->timestamps();
         });

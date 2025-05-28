@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ParticipantController;
-use App\Models\Participant;
+use App\Http\Controllers\PrizeWinnerController;
+use App\Http\Controllers\ExportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
+
+Route::get('/event-ongoing', [EventController::class, 'getOnGoing']);
+Route::post('/registration/{id}', [ParticipantController::class, 'store']);
 
 // Untuk login
 Route::post('/login', function (Request $request) {
@@ -47,26 +52,16 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('/event', [EventController::class, 'store']);
     Route::get('/event', [EventController::class, 'index']);
     Route::get('/event-detail/{id}', [EventController::class, 'show']);
-    Route::put('/event-detail/{id}', [EventController::class, 'updateDetail']);
+    Route::post('/update-detail/{id}', [EventController::class, 'updateDetail']);
     Route::put('/event-status/{id}', [EventController::class, 'updateStatus']);
     Route::delete('/event/{id}', [EventController::class, 'delete']);
 
 
-    Route::post('/registration/{id}', [ParticipantController::class, 'store']);
-    Route::get('/registration/{id}', [ParticipantController::class, 'index']);
+    Route::get('/registration', [ParticipantController::class, 'index']);
     Route::put('/participant/{id}', [ParticipantController::class, 'update']);
 
+    Route::post('/prize-winners/{id}', [PrizeWinnerController::class, 'storeWinners']);
 
-    Route::post('/send', function (Request $request) {
-        // Ambil data dari body request
-        $nama = $request->input('nama');
-        $umur = $request->input('umur');
 
-        // Kembalikan response sederhana (JSON)
-        return response()->json([
-            'pesan' => 'Data diterima',
-            'nama' => $nama,
-            'umur' => $umur,
-        ]);
-    });
+    Route::post('/export-peserta', [ExportController::class, 'exportPDF']);
 });

@@ -1,18 +1,20 @@
 <script setup>
-import { ref, watch, onBeforeUnmount } from "vue";
-import { defineProps } from "vue";
+import { ref, watch, onBeforeUnmount, defineProps, defineEmits } from "vue";
 import { IconX } from "@tabler/icons-vue";
 
 const { image, display } = defineProps(["image", "display"]);
-
+const emit = defineEmits(["update:updateBG"]);
 const show = ref(false);
 const previewDialog = ref(null);
 
+const fileImage = ref(null);
 const inputImage = ref(null);
 let currentObjectUrl = null;
 
 const handleFileChange = (e) => {
     const file = e.target.files[0];
+    fileImage.value = file;
+    emit("update:updateBG", fileImage.value);
     if (file) {
         // Hapus URL sebelumnya jika ada
         if (currentObjectUrl) {
@@ -33,6 +35,13 @@ watch(show, (value) => {
     }
 });
 
+watch(
+    () => display,
+    (value) => {
+        inputImage.value = null;
+    }
+);
+
 const closeDialog = () => {
     show.value = false;
 };
@@ -46,54 +55,56 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="form-bg">
-        <div class="wrap-content">
-            <span class="d-block mb-3"
-                >Background Event (1920 x 1080 pixel)</span
-            >
-            <img
-                v-if="display"
-                class="background-image"
-                @click="show = true"
-                :src="inputImage || image"
-                style="width: 90%"
-                alt="Background Image"
-            />
-            <img
-                v-else
-                class="background-image"
-                @click="show = true"
-                :src="inputImage || image"
-                style="width: 45%"
-                alt="Background Image"
-            />
-        </div>
+    <div>
+        <div class="form-bg">
+            <div class="wrap-content">
+                <span class="d-block mb-3"
+                    >Background Event (1920 x 1080 pixel)</span
+                >
+                <img
+                    v-if="display"
+                    class="background-image"
+                    @click="show = true"
+                    :src="inputImage || image"
+                    style="width: 90%"
+                    alt="Background Image"
+                />
+                <img
+                    v-else
+                    class="background-image"
+                    @click="show = true"
+                    :src="inputImage || image"
+                    style="width: 45%"
+                    alt="Background Image"
+                />
+            </div>
 
-        <div v-if="display" class="wrap-content">
-            <span class="d-block mb-4">Ganti Background</span>
-            <input
-                type="file"
-                class="form-control"
-                id="inputGroupFile04"
-                aria-describedby="inputGroupFileAddon04"
-                aria-label="Upload"
-                @change="(e) => handleFileChange(e, index)"
-                accept="image/*"
-            />
+            <div v-if="display" class="wrap-content">
+                <span class="d-block mb-4">Ganti Background</span>
+                <input
+                    type="file"
+                    class="form-control"
+                    id="inputGroupFile04"
+                    aria-describedby="inputGroupFileAddon04"
+                    aria-label="Upload"
+                    @change="(e) => handleFileChange(e, index)"
+                    accept="image/*"
+                />
+            </div>
         </div>
+        <dialog ref="previewDialog">
+            <div class="wrap">
+                <img
+                    class="image-preview"
+                    :src="inputImage || image"
+                    alt="Preview"
+                />
+                <button class="close-btn" @click="closeDialog">
+                    <IconX />
+                </button>
+            </div>
+        </dialog>
     </div>
-    <dialog ref="previewDialog">
-        <div class="wrap">
-            <img
-                class="image-preview"
-                :src="inputImage || image"
-                alt="Preview"
-            />
-            <button class="close-btn" @click="closeDialog">
-                <IconX />
-            </button>
-        </div>
-    </dialog>
 </template>
 
 <style scoped>

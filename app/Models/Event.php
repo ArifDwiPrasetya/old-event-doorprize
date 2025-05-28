@@ -24,7 +24,7 @@ class Event extends Model implements HasMedia
     {
         $media = $this->getFirstMedia('background');
         // return $media ? $media->getUrl() : null;
-        return $media ? '/storage/background/' . $media->id . '/' . $media->file_name : '/storage/defaults/defaultBG.png';
+        return $media ? '/storage/background/' . $media->file_name : '/storage/defaults/defaultBG.png';
     }
 
     public function registrations()

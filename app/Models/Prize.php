@@ -21,7 +21,7 @@ class Prize extends Model implements HasMedia
     public function getImageUrlAttribute()
     {
         $media = $this->getFirstMedia('prize');
-        return $media ? '/storage/prize/' . $media->id . '/' . $media->file_name : null;
+        return $media ? '/storage/prize/' . $media->file_name : null;
     }
 
     public function event()

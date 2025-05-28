@@ -1,17 +1,26 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import FormEditBG from "../components/FormEditBG.vue";
 import FormEditIMG from "../components/FormEditIMG.vue";
 import { useRoute } from "vue-router";
+import { IconFileTypePdf } from "@tabler/icons-vue";
 import axios from "axios";
 
 const route = useRoute();
 const eventId = parseInt(route.params.id);
 
 const dataEvent = ref([]);
-const pesertaList = ref([]);
+const dataPrizes = ref([]);
+const participantList = ref([]);
+const winnerList = ref([]);
+
+//Kebutuhan Edit data
+const eventTitle = ref("");
+const eventDescription = ref("");
 const display = ref(false);
+const updateBG = ref(null);
 const updatePrize = ref([]);
+const loadPrize = ref(false);
 
 onMounted(() => {
     fetchEvent();
@@ -20,7 +29,12 @@ const fetchEvent = async () => {
     try {
         const response = await axios.get(`/api/event-detail/${eventId}`);
         dataEvent.value = response.data;
-        console.log(response.data);
+        dataPrizes.value = dataEvent.value.event.prizes;
+        participantList.value = dataEvent.value.event.registrations;
+        winnerList.value = dataEvent.value.winners;
+        // console.log(response.data);
+        console.log(dataEvent.value);
+        console.log(participantList.value);
     } catch (error) {
         const errorMessage = ref("");
         errorMessage.value =
@@ -32,34 +46,178 @@ const fetchEvent = async () => {
     // }
 };
 
-const check = () => {
-    // const checkUpdatePrize = updatePrize.value.some(
-    //     (item) =>
-    //         ((item.status === "new" || item.status === "old") &&
-    //             (item.new_image || item.default_image) &&
-    //             item.nama.trim() !== "" &&
-    //             item.kuota !== "") ||
-    //         item.kuota !== 0
-    // );
-    if (
-        !updatePrize.value.some(
-            (item) => item.status === "new" || item.status === "old"
-        ) ||
-        (updatePrize.value.new_image === null &&
-            updatePrize.value.default_image === null) ||
-        updatePrize.value.nama.trim() === "" ||
-        updatePrize.value.kuota === "" ||
-        updatePrize.value.kuota !== 0
-    ) {
-        iziToast.error({
-            title: "Error",
-            message: "Data Hadiah Tidak Boleh Kosong!",
+const updateDetail = () => {
+    // console.log(updateBG.value);
+    // return;
+    for (const data of updatePrize.value) {
+        if (
+            eventTitle.value.trim() === "" ||
+            eventDescription.value.trim() === "" ||
+            (data.default_image === null && data.new_image === null) ||
+            data.nama.trim() === "" ||
+            data.kuota === "" ||
+            data.kuota === null ||
+            isNaN(data.kuota)
+        ) {
+            iziToast.error({
+                title: "Error",
+                message: "Data Hadiah Tidak Boleh Kosong!",
+                position: "topRight",
+            });
+            return;
+        }
+    }
+
+    const formData = new FormData();
+
+    formData.append("title", eventTitle.value);
+    formData.append("description", eventDescription.value);
+    if (updateBG.value instanceof File) {
+        formData.append("background", updateBG.value);
+    }
+    // formData.append("hadiah", JSON.stringify(dataHadiah.value));
+    updatePrize.value.forEach((item, index) => {
+        formData.append(`hadiah[${index}][id]`, item.id);
+        formData.append(`hadiah[${index}][status]`, item.status);
+        formData.append(`hadiah[${index}][name]`, item.nama);
+        formData.append(`hadiah[${index}][qty]`, item.kuota);
+        if (item.new_image instanceof File) {
+            formData.append(`hadiah[${index}][new_image]`, item.new_image);
+        }
+    });
+
+    sendData(formData);
+};
+
+const sendData = async (formData) => {
+    try {
+        const response = await axios.post(
+            `/api/update-detail/${eventId}`,
+            formData,
+            {
+                headers: {
+                    // Biarkan axios otomatis mengatur Content-Type untuk FormData
+                    Accept: "application/json",
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+
+        reload();
+
+        console.log("Berhasil kirim data:", response.data);
+        iziToast.success({
+            title: "Berhasil",
+            message: "menyimpan data!",
             position: "topRight",
         });
-        return;
+    } catch (error) {
+        if (
+            error.response &&
+            error.response.data &&
+            error.response.data.message
+        ) {
+            console.error("Error dari server:", error.response.data.message);
+        } else {
+            console.error("Request error:", error);
+        }
     }
-    console.log(updatePrize.value);
 };
+
+const reload = async () => {
+    await fetchEvent(); // tunggu hingga data terisi biar ga race condition reload hadiahnya
+    display.value = !display.value;
+    eventTitle.value = dataEvent.value.event.title;
+    eventDescription.value = dataEvent.value.event.description;
+    updateBG.value = null;
+    loadPrize.value = true; // sekarang aman
+};
+
+const exportPdf = async (dataList) => {
+    try {
+        console.log(dataList);
+        const newTab = window.open("", "_blank");
+
+        const response = await axios.post(
+            "/api/export-peserta",
+            {
+                dataList: dataList,
+                dataEvent: dataEvent.value,
+            },
+            {
+                responseType: "blob", // Penting: pastikan format blob
+            }
+        );
+
+        // Cek konten apakah benar PDF
+        const contentType = response.headers["content-type"];
+        if (contentType !== "application/pdf") {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const text = reader.result;
+                console.error("Unexpected response:", text);
+                newTab.close();
+            };
+            reader.readAsText(response.data);
+            return;
+        }
+
+        const blob = new Blob([response.data], { type: "application/pdf" });
+        const url = window.URL.createObjectURL(blob);
+
+        // Tampilkan di tab baru
+        newTab.location.href = url;
+    } catch (error) {
+        console.error("Gagal ekspor PDF:", error);
+    }
+};
+
+const updateStatus = (index) => {
+    const peserta = participantList.value[index];
+
+    peserta.status === "active" ? "inactive" : "active";
+
+    axios
+        .put(`/api/participant/${peserta.id}`, {
+            status: peserta.status,
+        })
+        .then((response) => {
+            console.log("Status updated", response.data);
+            iziToast.success({
+                title: "Berhasil",
+                message: "memperbarui status!",
+                position: "topRight",
+            });
+            fetchEvent();
+        })
+        .catch((error) => {
+            console.error("Error updating status", error);
+            iziToast.error({
+                title: "Gagal",
+                message: "memperbarui status!",
+                position: "topRight",
+            });
+        });
+};
+
+watch(
+    () => dataEvent.value?.event?.title,
+    (newTitle) => {
+        if (newTitle !== undefined) {
+            eventTitle.value = newTitle;
+        }
+    },
+    { immediate: true }
+);
+watch(
+    () => dataEvent.value?.event?.description,
+    (newTitle) => {
+        if (newTitle !== undefined) {
+            eventDescription.value = newTitle;
+        }
+    },
+    { immediate: true }
+);
 </script>
 
 <template>
@@ -129,12 +287,12 @@ const check = () => {
                         <button
                             class="btn-content btn-batal"
                             v-if="display"
-                            @click="display = !display"
+                            @click="reload"
                         >
                             Batal
                         </button>
                         <button
-                            @click="check"
+                            @click="updateDetail"
                             class="btn-content btn-simpan"
                             v-if="display"
                         >
@@ -149,10 +307,10 @@ const check = () => {
                                 >Event Title</label
                             >
                             <input
+                                v-model="eventTitle"
                                 type="email"
                                 class="form-control"
                                 id="exampleFormControlInput1"
-                                :value="dataEvent.event.title"
                             />
                         </div>
                         <div class="mb-3">
@@ -162,15 +320,16 @@ const check = () => {
                                 >Event Description</label
                             >
                             <textarea
+                                v-model="eventDescription"
                                 class="form-control"
                                 id="exampleFormControlTextarea1"
                                 rows="2"
-                                >{{ dataEvent.event.description }}</textarea
-                            >
+                            ></textarea>
                         </div>
                         <FormEditBG
                             :image="dataEvent.event.image_url"
                             :display="display"
+                            v-model:updateBG="updateBG"
                         />
                     </div>
                     <span class="form-label d-block ms-5 mb-3"
@@ -180,6 +339,7 @@ const check = () => {
                         :display="display"
                         :dataPrizes="dataEvent.event.prizes"
                         v-model:updatePrize="updatePrize"
+                        v-model:loadPrize="loadPrize"
                     />
                 </div>
             </div>
@@ -191,27 +351,64 @@ const check = () => {
             >
                 <div class="box-content">
                     <span id="title">Data Peserta</span>
-
+                    <div class="d-flex justify-content-end pe-5 me-5">
+                        <button
+                            class="btn-export"
+                            @click="exportPdf(participantList)"
+                        >
+                            <IconFileTypePdf size="20" stroke="1.5" />Export
+                        </button>
+                    </div>
                     <div class="table-container">
                         <div class="row table-header grid-table">
-                            <div class="col-1">No</div>
-                            <div class="col-3">Nama Peserta</div>
-                            <div class="col-2">Nik</div>
-                            <div class="col-2">No HP</div>
-                            <div class="col-3">Alamat</div>
-                            <div class="col-1">Kupon</div>
+                            <div>No</div>
+                            <div>Nama Peserta</div>
+                            <div>Nik</div>
+                            <div>No HP</div>
+                            <div>Alamat</div>
+                            <div>Kupon</div>
+                            <div>Status</div>
                         </div>
                         <div
                             class="row table-row grid-table"
-                            v-for="(peserta, index) in pesertaList"
+                            v-for="(peserta, index) in participantList"
                             :key="index"
                         >
-                            <div class="col-1">{{ index + 1 }}</div>
-                            <div class="col-3">{{ peserta.nama }}</div>
-                            <div class="col-2">{{ peserta.nik }}</div>
-                            <div class="col-2">{{ peserta.hp }}</div>
-                            <div class="col-3">{{ peserta.alamat }}</div>
-                            <div class="col-1">xxxxxxxx</div>
+                            <div>{{ index + 1 }}</div>
+                            <div>
+                                {{ peserta.participant.fullname }}
+                            </div>
+                            <div>
+                                {{ peserta.participant.nik }}
+                            </div>
+                            <div>
+                                {{ peserta.participant.phone_number }}
+                            </div>
+                            <div>
+                                {{ peserta.participant.address }}
+                            </div>
+                            <div>
+                                {{ peserta.coupon_code }}
+                            </div>
+                            <!-- <div>
+                                {{ peserta.status }}
+                            </div> -->
+                            <div>
+                                <span class="d-block">{{
+                                    peserta.status
+                                }}</span>
+                                <div
+                                    class="form-check form-switch d-flex justify-content-center"
+                                >
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        :id="'switch-' + index"
+                                        :checked="peserta.status === 'active'"
+                                        @change="updateStatus(index)"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -224,29 +421,36 @@ const check = () => {
             >
                 <div class="box-content">
                     <span id="title">Data Pemenang</span>
-
+                    <div class="d-flex justify-content-end pe-5 me-5">
+                        <button
+                            class="btn-export"
+                            @click="exportPdf(winnerList)"
+                        >
+                            <IconFileTypePdf size="20" stroke="1.5" />Export
+                        </button>
+                    </div>
                     <div class="table-container">
                         <div class="row table-header grid-table">
-                            <div class="col-1">No</div>
-                            <div class="col-2">Nama Peserta</div>
-                            <div class="col-2">Nik</div>
-                            <div class="col-2">No HP</div>
-                            <div class="col-3">Alamat</div>
-                            <div class="col-1">Kupon</div>
-                            <div class="col-1">Haidah</div>
+                            <div>No</div>
+                            <div>Nama Peserta</div>
+                            <div>Nik</div>
+                            <div>No HP</div>
+                            <div>Alamat</div>
+                            <div>Kupon</div>
+                            <div>Haidah</div>
                         </div>
                         <div
                             class="row table-row grid-table"
-                            v-for="(peserta, index) in pesertaList"
+                            v-for="(peserta, index) in winnerList"
                             :key="index"
                         >
-                            <div class="col-1">{{ index + 1 }}</div>
-                            <div class="col-2">{{ peserta.nama }}</div>
-                            <div class="col-2">{{ peserta.nik }}</div>
-                            <div class="col-2">{{ peserta.hp }}</div>
-                            <div class="col-3">{{ peserta.alamat }}</div>
-                            <div class="col-1">xxxxxxxx</div>
-                            <div class="col-1">Motor</div>
+                            <div>{{ index + 1 }}</div>
+                            <div>{{ peserta.fullname }}</div>
+                            <div>{{ peserta.nik }}</div>
+                            <div>{{ peserta.phone_number }}</div>
+                            <div>{{ peserta.address }}</div>
+                            <div>{{ peserta.coupon_code }}</div>
+                            <div>{{ peserta.prize_name }}</div>
                         </div>
                     </div>
                 </div>
@@ -323,6 +527,27 @@ const check = () => {
     transform: scale(0.9);
 }
 
+.btn-export {
+    background-color: #e63946;
+    color: whitesmoke;
+    font-weight: bold;
+    border-radius: 10px;
+    border: 1px solid rgb(129, 129, 129);
+    padding: 0.2em 0.5em;
+    display: block;
+    position: relative;
+    right: auto;
+}
+
+.btn-export:hover {
+    background-color: #d62839;
+}
+
+.btn-export:active {
+    background-color: #b71c32;
+    transform: scale(0.95);
+}
+
 .form-wrap {
     width: 70%;
     margin-left: 5%;
@@ -346,8 +571,19 @@ const check = () => {
 }
 
 .grid-table {
+    display: grid;
+    grid-template-columns:
+        0.5fr /* No */
+        2fr /* Nama Peserta */
+        1.5fr /* NIK */
+        1fr /* No HP */
+        2fr /* Alamat */
+        1fr /* Kupon */
+        1fr; /* Hadiah */
     padding: 0.75em 1em;
     align-items: center;
+    text-align: center;
+    gap: 0.5em;
 }
 
 .table-header {
@@ -370,6 +606,6 @@ const check = () => {
 
 .table-row div {
     font-size: 0.92em;
-    color: #333;
+    color: #000000;
 }
 </style>

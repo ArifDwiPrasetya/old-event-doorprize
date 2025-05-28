@@ -1,5 +1,10 @@
 <script setup>
-import { IconTrash, IconUserFilled, IconGiftFilled } from "@tabler/icons-vue";
+import {
+    IconTrash,
+    IconUserFilled,
+    IconGiftFilled,
+    IconCalendarWeekFilled,
+} from "@tabler/icons-vue";
 import { useRouter } from "vue-router";
 
 import { defineProps, defineEmits, ref } from "vue";
@@ -22,6 +27,47 @@ const updateStatus = () => {
 const deleteEvent = () => {
     emit("delete", event.id);
 };
+
+function confirmDelete(callback) {
+    iziToast.show({
+        timeout: 20000,
+        close: false,
+        overlay: true,
+        displayMode: "once",
+        id: "question",
+        zindex: 999,
+        title: "Yakin ?",
+        titleSize: "1.5em",
+        message: `Anda akan menghapus Event ${event.title} `,
+        messageSize: "1em",
+        position: "center",
+        backgroundColor: "#F4B183",
+        buttons: [
+            [
+                "<button><b>YA</b></button>",
+                function (instance, toast) {
+                    instance.hide(
+                        { transitionOut: "fadeOut" },
+                        toast,
+                        "button"
+                    );
+                    callback();
+                },
+                true,
+            ],
+            [
+                "<button>TIDAK</button>",
+                function (instance, toast) {
+                    instance.hide(
+                        { transitionOut: "fadeOut" },
+                        toast,
+                        "button"
+                    );
+                },
+            ],
+        ],
+    });
+}
 </script>
 
 <template>
@@ -46,7 +92,7 @@ const deleteEvent = () => {
             <button
                 v-if="event.status !== 'onGoing'"
                 class="btn-trash"
-                @click="deleteEvent"
+                @click="confirmDelete(deleteEvent)"
             >
                 <IconTrash size="24" stroke="1.5" color="whitesmoke" />
             </button>
@@ -59,6 +105,17 @@ const deleteEvent = () => {
                 {{ event.registrations.length }} Peserta &nbsp;|&nbsp;
                 <IconGiftFilled size="20" stroke="1.5" />
                 {{ event.prizes.length }} Jenis Hadiah
+            </span>
+            <span id="info" class="mt-2">
+                <IconCalendarWeekFilled size="20" stroke="1.5" />
+                Dibuat :
+                {{
+                    new Date(event.created_at).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                    })
+                }}
             </span>
         </div>
     </div>

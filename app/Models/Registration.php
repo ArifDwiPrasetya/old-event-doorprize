@@ -18,8 +18,8 @@ class Registration extends Model
         return $this->belongsTo(Event::class);
     }
 
-    public function prizeWinners()
+    public function prizeWinner()
     {
-        return $this->hasMany(PrizeWinner::class);
+        return $this->hasOne(PrizeWinner::class);
     }
 }
