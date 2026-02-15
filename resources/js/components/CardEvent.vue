@@ -49,7 +49,7 @@ function confirmDelete(callback) {
                     instance.hide(
                         { transitionOut: "fadeOut" },
                         toast,
-                        "button"
+                        "button",
                     );
                     callback();
                 },
@@ -61,7 +61,7 @@ function confirmDelete(callback) {
                     instance.hide(
                         { transitionOut: "fadeOut" },
                         toast,
-                        "button"
+                        "button",
                     );
                 },
             ],
@@ -123,7 +123,7 @@ function confirmDelete(callback) {
 
 <style scoped>
 .card {
-    width: 90%;
+    width: 100%;
     border-radius: 0.75rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     background-color: #ffffff;

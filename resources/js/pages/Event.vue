@@ -24,13 +24,13 @@ const fetchEvents = async () => {
         allEvents.value = response.data.data;
         console.log(allEvents.value);
         eventPending.value = allEvents.value.filter(
-            (event) => event.status === "pending"
+            (event) => event.status === "pending",
         );
         eventOnGoing.value = allEvents.value.filter(
-            (event) => event.status === "onGoing"
+            (event) => event.status === "onGoing",
         );
         eventEnded.value = allEvents.value.filter(
-            (event) => event.status === "ended"
+            (event) => event.status === "ended",
         );
     } catch (error) {
         const errorMessage = ref("");
@@ -114,7 +114,7 @@ const updateStatus = async (dataEvent) => {
                 headers: {
                     Accept: "application/json",
                 },
-            }
+            },
         );
         fetchEvents();
         console.log("Berhasil kirim data:", response.data);
@@ -307,7 +307,7 @@ const showModal = ref(false);
         max-height: 500px;
     }
     .add-button {
-        margin-left: 77%;
+        margin-left: 70%;
         padding-right: 1%;
     }
 }
