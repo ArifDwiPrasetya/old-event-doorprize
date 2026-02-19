@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, defineProps, defineEmits, onMounted } from "vue";
-import { IconPlus, IconMinus } from "@tabler/icons-vue";
+import { IconPlus, IconMinus, IconPencil } from "@tabler/icons-vue";
 
 const emit = defineEmits(["update:updatePrize", "update:loadPrize"]);
 
@@ -76,7 +76,7 @@ watch(
     () => {
         sendPrize();
     },
-    { deep: true }
+    { deep: true },
 );
 
 watch(
@@ -90,7 +90,7 @@ watch(
             console.log(hadiahList.value);
             emit("update:loadPrize", false);
         }
-    }
+    },
 );
 
 // watch(
@@ -100,182 +100,269 @@ watch(
 //   }
 // )
 </script>
-
 <template>
-    <div class="form-wrap">
-        <div class="hadiah-form">
+    <div class="prize-edit-manager">
+        <div class="prize-container">
             <TransitionGroup name="list" tag="div">
                 <div v-for="(hadiah, index) in hadiahList" :key="hadiah.id">
-                    <div v-if="hadiah.status !== 'deleted'" class="input-row">
-                        <div class="image-preview">
-                            <label class="image-label">
+                    <div
+                        v-if="hadiah.status !== 'deleted'"
+                        class="prize-item-modern"
+                    >
+                        <div class="prize-image-box">
+                            <label
+                                class="image-upload-label"
+                                :class="{ 'disabled-label': !display }"
+                            >
                                 <input
                                     type="file"
                                     class="d-none"
+                                    :disabled="!display"
                                     @change="(e) => handleFileChange(e, index)"
                                     accept="image/*"
                                 />
-                                <img
-                                    v-if="hadiah.preview"
-                                    :src="hadiah.preview"
-                                    class="preview-img"
-                                />
-                                <img
-                                    v-else-if="hadiah.default_image"
-                                    :src="hadiah.default_image"
-                                    class="preview-img"
-                                    alt="placeholder"
-                                />
-                                <img
-                                    v-else
-                                    src="../assets/camera-icon.png"
-                                    class="preview-img"
-                                    alt="placeholder"
-                                />
+                                <div class="image-wrapper shadow-sm">
+                                    <img
+                                        v-if="hadiah.preview"
+                                        :src="hadiah.preview"
+                                        class="img-prize"
+                                    />
+                                    <img
+                                        v-else-if="hadiah.default_image"
+                                        :src="hadiah.default_image"
+                                        class="img-prize"
+                                    />
+                                    <div v-else class="img-placeholder">
+                                        <IconPlus size="20" color="#94a3b8" />
+                                    </div>
+                                    <div
+                                        v-if="display"
+                                        class="edit-badge pencil-theme"
+                                    >
+                                        <IconPencil
+                                            size="12"
+                                            stroke="2.5"
+                                            color="white"
+                                        />
+                                    </div>
+                                </div>
                             </label>
                         </div>
 
-                        <div class="form-floating">
-                            <input
-                                type="text"
-                                class="form-control form-control-sm"
-                                v-model="hadiah.nama"
-                                placeholder="Nama Hadiah"
-                            />
-                            <label>Nama Hadiah</label>
-                        </div>
-                        <div class="form-floating">
-                            <input
-                                type="number"
-                                class="form-control"
-                                min="0"
-                                v-model="hadiah.kuota"
-                                placeholder="Kuota"
-                            />
-                            <label>Kuota</label>
+                        <div class="prize-details">
+                            <div class="input-modern-group">
+                                <span class="input-hint">Nama Hadiah</span>
+                                <input
+                                    type="text"
+                                    class="input-modern"
+                                    v-model="hadiah.nama"
+                                    :readonly="!display"
+                                    placeholder="Masukkan nama hadiah"
+                                />
+                            </div>
+                            <div class="input-modern-group qty">
+                                <span class="input-hint">Stok/Kuota</span>
+                                <input
+                                    type="number"
+                                    class="input-modern"
+                                    v-model="hadiah.kuota"
+                                    :readonly="!display"
+                                    min="0"
+                                />
+                            </div>
                         </div>
 
-                        <button
-                            v-if="display"
-                            class="button btn-remove"
-                            @click="removeRow(index)"
-                        >
-                            <IconMinus size="25" color="white" />
-                        </button>
+                        <div v-if="display" class="prize-actions">
+                            <button
+                                class="btn-remove-modern"
+                                @click="removeRow(index)"
+                            >
+                                <IconMinus size="18" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </TransitionGroup>
         </div>
 
-        <div>
-            <button v-if="display" class="button btn-add" @click="addRow">
-                <IconPlus size="24" />
-            </button>
-        </div>
+        <button v-if="display" class="btn-add-dashed mt-3" @click="addRow">
+            <IconPlus size="20" />
+            <span>Tambah Hadiah Baru</span>
+        </button>
     </div>
 </template>
 
 <style scoped>
-.form-wrap {
+.prize-edit-manager {
     width: 100%;
-    display: flex;
-    align-items: flex-start;
+    padding: 10px;
 }
-.hadiah-form {
+
+.prize-item-modern {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    padding: 12px 16px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+}
+
+.prize-item-modern:hover {
+    border-color: #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+/* Image Styling */
+.image-upload-label {
+    cursor: pointer;
+    position: relative;
+}
+
+.disabled-label {
+    cursor: default;
+}
+
+.image-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 2px solid #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.img-prize {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.edit-badge.pencil-theme {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #f59e0b; /* Warna amber/orange yang identik dengan tombol edit */
+    border-radius: 6px; /* Kotak dengan sudut melengkung (squircle) agar lebih modern */
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.image-upload-label:hover .edit-badge.pencil-theme {
+    transform: scale(1.1);
+    background: #d97706;
+    transition: all 0.2s ease;
+}
+
+/* Inputs Styling */
+.prize-details {
+    display: flex;
+    flex-grow: 1;
+    gap: 15px;
+}
+
+.input-modern-group {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    position: relative; /* Diperlukan untuk posisi animasi */
-}
-.input-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    margin: 0.5em 0;
-    border: 2px dotted gray;
-    padding: 0.5em;
-    border-radius: 0.5em;
+    flex-grow: 1;
 }
 
-input[type="text"],
-input[type="number"] {
-    padding: 0.5em;
-    border-radius: 0.5em;
-    border: 1px solid #444;
+.input-modern-group.qty {
+    flex-grow: 0;
+    width: 100px;
 }
 
-.image-preview {
-    width: 70px;
-    height: 50px;
-    overflow: hidden;
-}
-.image-label {
-    cursor: pointer;
-}
-.preview-img {
-    width: 70px;
-    height: 50px;
-    object-fit: cover;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+.input-hint {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    margin-left: 4px;
 }
 
-.button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.input-modern {
+    background: #f1f5f9;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+    transition: all 0.2s;
+}
+
+.input-modern:focus {
+    outline: none;
+    background: white;
+    border-color: #0e8e77;
+    box-shadow: 0 0 0 3px rgba(14, 142, 119, 0.1);
+}
+
+.input-modern[readonly] {
+    background: transparent;
+    border-color: transparent;
+    padding-left: 4px;
+}
+
+/* Actions */
+.btn-remove-modern {
+    background: #fee2e2;
+    color: #ef4444;
     border: none;
-    padding: 0.3em 0.3em;
-    cursor: pointer;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
 }
-.btn-remove {
-    background-color: rgb(166, 17, 17);
-    border: 1px solid transparent;
-    border-style: groove;
-}
-.btn-add {
-    background-color: green;
+
+.btn-remove-modern:hover {
+    background: #ef4444;
     color: white;
-    margin-top: 30px;
-    margin-left: 50px;
-    border: 1px solid transparent;
-    border-style: groove;
 }
 
-.button:hover {
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
-}
-.btn-add:active {
-    transform: scale(0.9);
+.btn-add-dashed {
+    width: 100%;
+    padding: 14px;
+    border: 2px dashed #cbd5e1;
+    background: transparent;
+    border-radius: 16px;
+    color: #64748b;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
 }
 
-/* Transisi animasi */
-.list-enter-from {
-    opacity: 0.6;
-    transform: scale(0.6);
+.btn-add-dashed:hover {
+    border-color: #0e8e77;
+    color: #0e8e77;
+    background: rgba(14, 142, 119, 0.05);
 }
-.list-enter-to {
-    opacity: 1;
-    transform: scale(1);
+
+/* Transition Group Animations */
+.list-enter-active,
+.list-leave-active {
+    transition: all 0.4s ease;
 }
-.list-enter-active {
-    transition: all 0.5s ease;
-}
-.list-leave-from {
-    opacity: 1;
-    transform: scale(1);
-}
+.list-enter-from,
 .list-leave-to {
     opacity: 0;
-    transform: scale(0);
-}
-.list-leave-active {
-    transition: all 0.5s ease;
-    position: absolute;
-}
-.list-move {
-    transition: all 0.5s ease;
+    transform: translateX(30px);
 }
 </style>

@@ -55,233 +55,316 @@ function stopDrawing() {
 </script>
 
 <template>
-    <section class="modal-preview">
-        <span class="close-btn" @click="closeModal"><IconX /></span>
-        <div class="wrap-draw">
-            <div class="top-box"></div>
-            <div class="main-box row">
-                <div class="col-4 text-center fw-bold prize-wrap">
-                    <h3>{{ dataPrize.prize_name }}</h3>
-                    <img
-                        :src="dataPrize.image_url || '../assets/picture.jpg'"
-                        alt="gambar hadiah"
-                    />
+    <section class="modal-draw-overlay">
+        <div class="glow-sphere"></div>
+
+        <div class="draw-container shadow-lg">
+            <div class="draw-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="live-dot"></div>
+                    <span class="header-text">DRAWING IN PROGRESS</span>
                 </div>
-                <div
-                    class="col-6 drawer-code d-flex-column justify-content-center align-items-center text-center"
-                >
-                    <h3>🎉Kode Kupon🎉</h3>
-                    <span v-if="winner" :class="['code', { glow: drawing }]">{{
-                        winner.coupon_code
-                    }}</span>
-                    <span v-else class="code"></span>
+                <button class="btn-close-glass" @click="closeModal">
+                    <IconX size="20" />
+                </button>
+            </div>
+
+            <div class="draw-content">
+                <div class="prize-spotlight">
+                    <div class="prize-card-inner">
+                        <img
+                            :src="
+                                dataPrize.image_url || '../assets/picture.jpg'
+                            "
+                            alt="prize"
+                            class="img-prize-draw"
+                        />
+                        <div class="prize-label-overlay">
+                            <h4>{{ dataPrize.prize_name }}</h4>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-2 btn-wrap">
-                    <button
-                        @click="startDrawing"
-                        class="btn-draw"
-                        v-if="!drawing"
+
+                <div class="lottery-machine">
+                    <h6 class="text-muted fw-bold mb-4 letter-spacing-2">
+                        KUPON PEMENANG
+                    </h6>
+
+                    <div
+                        class="coupon-display"
+                        :class="{ 'is-drawing': drawing }"
                     >
-                        Draw
-                    </button>
-                    <button @click="stopDrawing" class="btn-stop" v-else>
-                        Stop
-                    </button>
-                    <button @click="addWinner" class="btn-simpan">
-                        Simpan
+                        <div v-if="winner" class="coupon-number">
+                            {{ winner.coupon_code }}
+                        </div>
+                        <div v-else class="coupon-number placeholder">----</div>
+
+                        <div v-if="drawing" class="scan-line"></div>
+                    </div>
+
+                    <div v-if="winner && !drawing" class="winner-name-reveal">
+                        <p class="m-0">Selamat Kepada:</p>
+                        <h3>{{ winner.participant.fullname }}</h3>
+                    </div>
+                </div>
+
+                <div class="draw-actions">
+                    <div class="control-group">
+                        <button
+                            v-if="!drawing"
+                            @click="startDrawing"
+                            class="btn-action-draw start"
+                        >
+                            START ROLL
+                        </button>
+                        <button
+                            v-else
+                            @click="stopDrawing"
+                            class="btn-action-draw stop"
+                        >
+                            STOP
+                        </button>
+                    </div>
+
+                    <button
+                        @click="addWinner"
+                        class="btn-confirm-winner"
+                        :disabled="drawing || !winner"
+                    >
+                        KONFIRMASI PEMENANG
                     </button>
                 </div>
             </div>
-            <div class="bottom-box"></div>
         </div>
     </section>
 </template>
 
 <style scoped>
-.modal-preview {
+.modal-draw-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: #0f172a;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Background Glow Effect */
+.glow-sphere {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(
+        circle,
+        rgba(14, 142, 119, 0.15) 0%,
+        transparent 70%
+    );
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+}
+
+.draw-container {
+    position: relative;
+    width: 90%;
+    max-width: 1000px;
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.draw-header {
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.live-dot {
+    width: 10px;
+    height: 10px;
+    background: #ef4444;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #ef4444;
+    animation: blink 1s infinite;
+}
+
+.header-text {
+    color: #94a3b8;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+}
+
+.draw-content {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 0.8fr;
+    gap: 40px;
+    padding: 60px 40px;
+    align-items: center;
+}
+
+/* Prize Spotlight */
+.img-prize-draw {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px rgba(14, 142, 119, 0.3));
+}
+
+.prize-label-overlay h4 {
+    color: white;
+    font-weight: 900;
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* Lottery Machine Display */
+.coupon-display {
+    position: relative;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 20px;
+    padding: 40px 20px;
+    text-align: center;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.coupon-display.is-drawing {
+    border-color: #0e8e77;
+    box-shadow: 0 0 30px rgba(14, 142, 119, 0.3);
+}
+
+.coupon-number {
+    font-size: 5rem;
+    font-weight: 900;
+    color: #ffffff;
+    font-family: "Monaco", monospace;
+    letter-spacing: 10px;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+.coupon-number.placeholder {
+    color: #334155;
+}
+
+.scan-line {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    padding: 10% 0 15% 0;
-    background-color: rgb(242, 246, 250);
-    z-index: 12;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    height: 4px;
+    background: #0e8e77;
+    box-shadow: 0 0 15px #0e8e77;
+    animation: scan 2s linear infinite;
 }
 
-.wrap-draw {
-    width: 60%;
-    margin: auto;
+@keyframes scan {
+    0% {
+        top: 0%;
+    }
+    100% {
+        top: 100%;
+    }
 }
 
-.top-box {
-    padding: 3%;
-    border-top-left-radius: 5em;
-    border-top-right-radius: 5em;
-    background: linear-gradient(
-        rgb(32, 219, 188),
-        rgb(11, 153, 129),
-        rgb(0, 110, 91),
-        rgb(0, 110, 91),
-        rgb(2, 95, 80)
-    );
-    box-shadow: 0 -8px 15px 5px rgba(0, 0, 0, 0.2);
+.winner-name-reveal {
+    margin-top: 30px;
+    text-align: center;
+    animation: fadeInUp 0.5s ease-out;
 }
 
-.main-box {
-    width: 90%;
-    margin: auto;
-    padding: 5% 2%;
-    background-color: rgb(255, 255, 255);
-    box-shadow: -8px 0 15px 5px rgba(0, 0, 0, 0.2),
-        8px 0 15px 5px rgba(0, 0, 0, 0.2);
+.winner-name-reveal p {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+.winner-name-reveal h3 {
+    color: #0e8e77;
+    font-weight: 900;
+    font-size: 2rem;
 }
 
-.code {
-    display: block;
-    background-color: rgb(242, 246, 250);
-    /* background-color: rgb(245, 245, 245); */
-    border: 5px solid rgb(165, 163, 163);
-    border-style: groove;
-    font-size: 3em;
-    font-weight: bolder;
-    border-radius: 10px;
-    margin-top: 0.5em;
-    padding-top: 5%;
-    height: 50%;
-    width: 100%;
-}
-
-.bottom-box {
-    padding: 3%;
-    border-bottom-left-radius: 5em;
-    border-bottom-right-radius: 5em;
-    background: linear-gradient(
-        rgb(2, 95, 80),
-        rgb(0, 110, 91),
-        rgb(0, 110, 91),
-        rgb(11, 153, 129),
-        rgb(32, 219, 188)
-    );
-    box-shadow: 0 10px 15px 5px rgba(0, 0, 0, 0.2);
-}
-
-img {
-    width: 90%;
-    object-fit: cover;
-    border-radius: 0.75rem;
-    border: 1px solid #cbc8c8;
-    margin-top: 1em;
-}
-
-.btn-wrap {
+/* Buttons & Controls */
+.draw-actions {
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
-    align-items: center;
+    gap: 20px;
 }
 
-.close-btn {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    background: rgba(255, 255, 255, 0.511);
-    border: none;
-    border-radius: 50%;
-    padding: 8px;
-    cursor: pointer;
-    color: black;
-    transition: background 0.2s ease;
-}
-
-.close-btn:hover {
-    background: rgba(255, 255, 255, 0.594);
-}
-
-/* Style dasar untuk tombol */
-button {
-    display: block;
+.btn-action-draw {
     width: 100%;
-    padding: 0.5em;
+    padding: 24px;
+    border-radius: 20px;
+    font-size: 1.2rem;
+    font-weight: 900;
     border: none;
-    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.btn-action-draw.start {
+    background: #0e8e77;
     color: white;
-    cursor: pointer;
-    font-size: 1em;
-    font-weight: bold;
-    letter-spacing: 1px;
-    transition: background 0.3s ease, transform 0.2s ease;
+}
+.btn-action-draw.stop {
+    background: #ef4444;
+    color: white;
+    animation: shake 0.5s infinite;
 }
 
-.btn-draw {
-    background-color: #e68139;
+.btn-confirm-winner {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 15px;
+    font-weight: 700;
 }
 
-.btn-draw:hover {
-    background-color: #ce6113;
+.btn-confirm-winner:not(:disabled):hover {
+    background: white;
+    color: #0f172a;
 }
 
-.btn-draw:active {
-    background-color: #ad4c06;
-    transform: scale(0.95);
-}
-
-/* Tombol merah*/
-.btn-stop {
-    background-color: #e63946;
-}
-
-.btn-stop:hover {
-    background-color: #d62839;
-}
-
-.btn-stop:active {
-    background-color: #b71c32;
-    transform: scale(0.95);
-}
-
-/* Tombol hijau*/
-.btn-simpan {
-    background-color: #2a9d8f;
-}
-
-.btn-simpan:hover {
-    background-color: #21867a;
-}
-
-.btn-simpan:active {
-    background-color: #1b6b62;
-    transform: scale(0.95);
-}
-
-.glow {
-    color: rgb(14, 125, 106);
-    box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(0, 255, 255, 0.6),
-        0 0 40px rgba(0, 255, 255, 0.4), 0 0 80px rgba(0, 255, 255, 0.2);
-    animation: pulse-glow 2s infinite ease-in-out;
-}
-
-@keyframes pulse-glow {
-    0%,
-    100% {
-        box-shadow: 0 0 10px rgba(30, 214, 183, 0.8),
-            0 0 20px rgba(30, 214, 183, 0.6), 0 0 40px rgba(30, 214, 183, 0.4),
-            0 0 80px rgba(30, 214, 183, 0.2);
-    }
+@keyframes blink {
     50% {
-        box-shadow: 0 0 20px rgba(30, 214, 183, 1),
-            0 0 40px rgba(30, 214, 183, 0.8), 0 0 60px rgba(30, 214, 183, 0.6),
-            0 0 100px rgba(30, 214, 183, 0.4);
+        opacity: 0;
+    }
+}
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes shake {
+    0% {
+        transform: translate(1px, 1px) rotate(0deg);
+    }
+    20% {
+        transform: translate(-1px, -2px) rotate(-1deg);
+    }
+    100% {
+        transform: translate(1px, -1px) rotate(1deg);
     }
 }
 
-@media (min-width: 1440px) {
-    .code {
-        font-size: 5em;
-        margin-top: 0.5em;
-        height: 60%;
+@media (max-width: 992px) {
+    .draw-content {
+        grid-template-columns: 1fr;
     }
 }
 </style>

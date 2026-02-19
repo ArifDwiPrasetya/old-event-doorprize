@@ -169,45 +169,85 @@ const showModal = ref(false);
             @dataEvent="postEvent"
         />
     </Transition>
-    <div class="row outer-row">
-        <div class="col-8 event-pending">
-            <div class="lable-pending">
-                Event Pending
-                <button @click="showModal = true" class="add-button">
-                    <div class="icon-circle">
-                        <IconPlus size="18" stroke="2" color="#3b873e" />
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark m-0">Manajemen Event</h4>
+            <p class="text-muted small">
+                Kelola dan pantau semua event doorprize Anda
+            </p>
+        </div>
+        <button @click="showModal = true" class="btn-add-modern">
+            <IconPlus size="20" stroke="2.5" />
+            <span>Buat Event Baru</span>
+        </button>
+    </div>
+
+    <div class="row g-4 m-0 p-0">
+        <div class="col-lg-8">
+            <div class="section-card">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="status-indicator pending"></div>
+                    <h6 class="fw-bold m-0 text-uppercase letter-spacing-1">
+                        Event Menunggu
+                    </h6>
+                    <span class="badge-count">{{ eventPending.length }}</span>
+                </div>
+                <div class="row g-3 scroll-container-v">
+                    <div
+                        v-for="event in eventPending"
+                        :key="event.id"
+                        class="col-md-6"
+                    >
+                        <CardEvent
+                            :dataEvent="event"
+                            @updateStatus="updateStatus"
+                            @delete="deleteEvent"
+                        />
                     </div>
-                    <span>Add Event</span>
-                </button>
+                    <div v-if="eventPending.length === 0" class="empty-state">
+                        Tidak ada event pending
+                    </div>
+                </div>
             </div>
-            <div class="row">
-                <div v-for="event in eventPending" class="col-6">
-                    <CardEvent
-                        :dataEvent="event"
-                        @updateStatus="updateStatus"
-                        @delete="deleteEvent"
-                    />
+
+            <div class="section-card mt-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="status-indicator ended"></div>
+                    <h6 class="fw-bold m-0 text-uppercase letter-spacing-1">
+                        Riwayat Event
+                    </h6>
+                </div>
+                <div class="row g-3">
+                    <div
+                        v-for="event in eventEnded"
+                        :key="event.id"
+                        class="col-md-4"
+                    >
+                        <CardEvent :dataEvent="event" @delete="deleteEvent" />
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-4 event-ongoing">
-            <div class="lable-ongoing">Event On Going</div>
-            <div class="row">
-                <div v-if="eventOnGoing.length !== 0" class="col-12">
+
+        <div class="col-lg-4">
+            <div class="section-card h-100 highlight-card">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="status-indicator ongoing pulse"></div>
+                    <h6
+                        class="fw-bold m-0 text-uppercase letter-spacing-1 text-white"
+                    >
+                        Sedang Berlangsung
+                    </h6>
+                </div>
+                <div v-if="eventOnGoing.length !== 0">
                     <CardEvent
                         :dataEvent="eventOnGoing[0]"
                         @updateStatus="updateStatus"
                     />
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="row outer-row">
-        <div class="col-12 event-ended">
-            <div class="lable-history mt-3">Event History</div>
-            <div class="row">
-                <div v-for="event in eventEnded" class="col-4">
-                    <CardEvent :dataEvent="event" @delete="deleteEvent" />
+                <div v-else class="empty-state text-white-50">
+                    Belum ada event yang aktif
                 </div>
             </div>
         </div>
@@ -215,100 +255,88 @@ const showModal = ref(false);
 </template>
 
 <style scoped>
-.row {
-    width: 100%;
-    overflow-y: hidden;
-    overflow-x: hidden;
-}
-.outer-row {
-    width: 100%;
-    min-height: 50%;
-    margin: 0;
-    padding: 0;
-}
-.col {
-    background-color: rgb(255, 255, 255);
+.section-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid #edf2f7;
 }
 
-.event-pending {
-    border-right: 1px solid #0e8e77;
-    max-height: 320px;
-    overflow-y: auto;
-    padding-right: 0.5rem;
-    padding-bottom: 1em;
-}
-
-.event-ended {
-    border-top: 1px solid #0e8e77;
-}
-
-.lable-pending {
-    background-color: rgb(0, 110, 102);
-    color: white;
-    border-radius: 0.3em;
-    padding: 0.24em;
-    font-weight: bold;
-    display: flex;
-}
-.lable-ongoing,
-.lable-history {
-    background-color: rgb(0, 110, 102);
-    color: white;
-    border-radius: 0.3em;
-    padding: 0.4em;
-    font-weight: bold;
-}
-
-.add-button {
-    font-size: 0.8em;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    background-color: #4caf50;
-    color: white;
-    font-weight: bold;
-    padding: 0.2em 0.5em 0.2em 0.2em;
+.highlight-card {
+    background: linear-gradient(135deg, #0e8e77 0%, #065f46 100%);
     border: none;
-    border-radius: 10em;
-    cursor: pointer;
-    margin-left: 65%;
 }
 
-.add-button:hover {
-    background-color: #45a049;
-}
-
-.icon-circle {
-    background-color: white;
+.status-indicator {
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    width: 24px;
-    height: 24px;
+}
+.status-indicator.pending {
+    background: #f59e0b;
+}
+.status-indicator.ongoing {
+    background: #10b981;
+}
+.status-indicator.ended {
+    background: #64748b;
+}
+
+.badge-count {
+    background: #f1f5f9;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.btn-add-modern {
+    background: #0e8e77;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(14, 142, 119, 0.2);
+    transition: all 0.3s;
 }
 
-/* =================== FADE TRANSITION ============== */
-.fade-enter-from {
-    opacity: 0;
-    transform: translateY(-50px);
-}
-.fade-enter-to {
-    opacity: 1;
-    transform: translateY(0);
-}
-.fade-enter-active {
-    transition: all 0.3s ease-out;
+.btn-add-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(14, 142, 119, 0.3);
 }
 
-/* ============== */
-@media (min-width: 1440px) {
-    .event-pending {
-        max-height: 500px;
+.scroll-container-v {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.letter-spacing-1 {
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.pulse {
+    animation: shadow-pulse 2s infinite;
+}
+@keyframes shadow-pulse {
+    0% {
+        box-shadow: 0 0 0 0px rgba(16, 185, 129, 0.4);
     }
-    .add-button {
-        margin-left: 70%;
-        padding-right: 1%;
+    100% {
+        box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
     }
+}
+
+.empty-state {
+    padding: 40px;
+    text-align: center;
+    color: #94a3b8;
+    font-style: italic;
 }
 </style>

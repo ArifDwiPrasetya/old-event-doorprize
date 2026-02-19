@@ -21,27 +21,6 @@ const showModal = ref(false);
 const dataTitle = ref("");
 const dataDescription = ref("");
 
-// watch(
-//     () => dataHadiah.value,
-//     (newVal) => {
-//         console.log("masuk", newVal);
-//         if (Array.isArray(dataHadiah.value) && dataHadiah.value.length === 0) {
-//             console.log("Array kosong");
-//         } else {
-//             console.log("Array isi");
-//         }
-//     },
-//     { deep: true }
-// );
-
-// watch(
-//     hadiahList,
-//     () => {
-//         updateFile();
-//     },
-//     { deep: true }
-// );
-
 const sendData = () => {
     if (dataTitle.value.trim() !== "" && dataDescription.value.trim() !== "")
         emit("dataEvent", {
@@ -68,51 +47,65 @@ const sendData = () => {
                 :file="image"
             />
         </Transition>
-        <div class="card-add">
-            <span id="card-title">Add New Event</span>
-            <div class="content">
-                <div class="mb-3">
-                    <input
-                        v-model="dataTitle"
-                        class="form-control"
-                        type="text"
-                        placeholder="Event Title"
-                        aria-label="default input example"
-                    />
-                </div>
-                <div class="mb-3">
-                    <textarea
-                        v-model="dataDescription"
-                        class="form-control"
-                        id="exampleFormControlTextarea1"
-                        rows="2"
-                        placeholder="Event Description"
-                    ></textarea>
-                </div>
-                <div class="input-group mb-3">
-                    <input
-                        type="file"
-                        class="form-control"
-                        id="inputGroupFile04"
-                        aria-describedby="inputGroupFileAddon04"
-                        aria-label="Upload"
-                        @change="(e) => handleFileChange(e, index)"
-                        accept="image/*"
-                    />
-                    <button
-                        class="btn btn-outline-success"
-                        type="button"
-                        id="inputGroupFileAddon04"
-                        @click="showModal = true"
-                    >
-                        Preview Background
-                    </button>
-                </div>
-                <FormImage />
+
+        <div class="card-add-modern">
+            <div class="modal-header-custom">
+                <h4 class="m-0 fw-bold text-dark">Buat Event Baru</h4>
+                <p class="text-muted small m-0">
+                    Isi detail event dan daftar hadiah di bawah ini
+                </p>
             </div>
-            <div class="btn-wrap">
-                <button id="btn-close" @click="closeModal">Close</button>
-                <button id="btn-submit" @click="sendData">Submit</button>
+
+            <div class="modal-body-custom">
+                <div class="form-section">
+                    <label class="section-label">Informasi Event</label>
+                    <div class="mb-3">
+                        <input
+                            v-model="dataTitle"
+                            class="form-control-modern"
+                            type="text"
+                            placeholder="Judul Event (contoh: Gebyar Undian Ramadhan)"
+                        />
+                    </div>
+                    <div class="mb-3">
+                        <textarea
+                            v-model="dataDescription"
+                            class="form-control-modern"
+                            rows="2"
+                            placeholder="Deskripsi singkat mengenai event..."
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label class="section-label">Background Event</label>
+                    <div class="input-group-modern">
+                        <input
+                            type="file"
+                            class="file-input-custom"
+                            id="bgFile"
+                            @change="(e) => handleFileChange(e)"
+                            accept="image/*"
+                        />
+                        <button
+                            class="btn-preview-bg"
+                            type="button"
+                            @click="showModal = true"
+                        >
+                            Lihat Preview
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label class="section-label">Daftar Hadiah</label>
+                    <FormImage />
+                </div>
+            </div>
+
+            <div class="modal-footer-custom">
+                <button class="btn-cancel" @click="closeModal">Batal</button>
+                <button class="btn-save" @click="sendData">Simpan Event</button>
             </div>
         </div>
     </section>
@@ -120,88 +113,127 @@ const sendData = () => {
 
 <style scoped>
 .modal-bg {
-    position: absolute;
+    position: fixed; /* Berubah jadi fixed agar menutupi layar sempurna */
     top: 0;
     left: 0;
     width: 100%;
-    min-height: 120%;
-    background-color: rgba(0, 0, 0, 0.77);
-    z-index: 10;
+    height: 100vh;
+    background-color: rgba(
+        15,
+        23,
+        42,
+        0.6
+    ); /* Slate color dengan transparansi */
+    backdrop-filter: blur(4px); /* Efek blur background */
+    z-index: 1000;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
+}
+
+.card-add-modern {
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header-custom {
+    padding: 24px 32px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.modal-body-custom {
+    padding: 24px 32px;
     overflow-y: auto;
 }
 
-.card-add {
-    width: 60%;
-    background-color: white;
-    border-radius: 1em;
-    padding: 1em 2em;
-    margin: 1% 0;
+.form-section {
+    margin-bottom: 24px;
 }
 
-#card-title {
-    color: rgb(3, 78, 73);
-    font-weight: bolder;
-    font-size: 1.5em;
-}
-.content {
-    padding: 1em;
+.section-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
 }
 
-.btn-wrap {
+.form-control-modern {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    transition: all 0.2s;
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: #0e8e77;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(14, 142, 119, 0.1);
+}
+
+.input-group-modern {
+    display: flex;
+    gap: 10px;
+}
+
+.file-input-custom {
+    flex-grow: 1;
+    padding: 8px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    font-size: 0.9rem;
+}
+
+.btn-preview-bg {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.modal-footer-custom {
+    padding: 20px 32px;
+    background: #f8fafc;
     display: flex;
     justify-content: flex-end;
+    gap: 12px;
 }
 
-#btn-close {
-    padding: 0.2em 1em;
-    border-radius: 0.5em;
+.btn-cancel {
+    background: transparent;
     border: none;
-    color: #ebe6e6;
-    font-weight: 500;
-    margin-right: 1em;
-    background-color: rgb(134, 11, 11);
-    border: 1px solid transparent;
-    border-style: groove;
+    color: #64748b;
+    font-weight: 600;
+    padding: 10px 20px;
 }
-#btn-close:hover {
-    background-color: rgb(173, 9, 9);
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
-}
-#btn-submit {
-    padding: 0 1em;
-    border-radius: 0.5em;
+
+.btn-save {
+    background: #0e8e77;
+    color: white;
     border: none;
-    color: #ebe6e6;
-    font-weight: 500;
-    margin-right: 1em;
-    background-color: rgba(7, 7, 161);
-    border: 1px solid transparent;
-    border-style: groove;
-}
-#btn-submit:hover {
-    background-color: rgb(10, 10, 204);
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(14, 142, 119, 0.2);
+    transition: transform 0.2s;
 }
 
-#btn-submit:active {
-    transform: scale(0.95);
-}
-
-/* =================== FADE TRANSITION ============== */
-.fade-enter-from {
-    opacity: 0;
-    transform: translateY(-50px);
-}
-.fade-enter-to {
-    opacity: 1;
-    transform: translateY(0);
-}
-.fade-enter-active {
-    transition: all 0.3s ease-out;
+.btn-save:hover {
+    transform: scale(1.02);
 }
 </style>

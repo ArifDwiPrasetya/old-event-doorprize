@@ -3,7 +3,11 @@ import { onMounted, ref, watch } from "vue";
 import FormEditBG from "../components/FormEditBG.vue";
 import FormEditIMG from "../components/FormEditIMG.vue";
 import { useRoute } from "vue-router";
-import { IconFileTypePdf } from "@tabler/icons-vue";
+import {
+    IconFileTypePdf,
+    IconUserFilled,
+    IconGiftFilled,
+} from "@tabler/icons-vue";
 import axios from "axios";
 
 const route = useRoute();
@@ -100,7 +104,7 @@ const sendData = async (formData) => {
                     Accept: "application/json",
                     "Content-Type": "multipart/form-data",
                 },
-            }
+            },
         );
 
         reload();
@@ -146,7 +150,7 @@ const exportPdf = async (dataList) => {
             },
             {
                 responseType: "blob", // Penting: pastikan format blob
-            }
+            },
         );
 
         // Cek konten apakah benar PDF
@@ -207,7 +211,7 @@ watch(
             eventTitle.value = newTitle;
         }
     },
-    { immediate: true }
+    { immediate: true },
 );
 watch(
     () => dataEvent.value?.event?.description,
@@ -216,242 +220,278 @@ watch(
             eventDescription.value = newTitle;
         }
     },
-    { immediate: true }
+    { immediate: true },
 );
 </script>
-
 <template>
-    <div class="box">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button
-                    class="nav-link active"
-                    id="detail-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#detail"
-                    type="button"
-                    role="tab"
-                    aria-controls="detail"
-                    aria-selected="true"
-                >
-                    Detail Event
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button
-                    class="nav-link"
-                    id="participant-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#peserta"
-                    type="button"
-                    role="tab"
-                    aria-controls="peserta"
-                    aria-selected="false"
-                >
-                    List Peserta
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button
-                    class="nav-link"
-                    id="winner-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#pemenang"
-                    type="button"
-                    role="tab"
-                    aria-controls="pemenang"
-                    aria-selected="false"
-                >
-                    List Pemenang
-                </button>
-            </li>
-        </ul>
-        <div class="tab-content" id="myTabContent">
-            <div
-                class="tab-pane fade show active"
-                id="detail"
-                role="tabpanel"
-                aria-labelledby="detail-tab"
-            >
-                <div v-if="dataEvent.event" class="box-content">
-                    <div v-if="!display" class="layout-disable"></div>
-                    <div class="top-content">
-                        <span id="title">{{ dataEvent.event.title }}</span>
+    <div class="detail-container">
+        <header class="detail-header">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div v-if="dataEvent.event">
+                    <h3 class="fw-bold text-dark m-0">
+                        {{ dataEvent.event.title }}
+                    </h3>
+                    <p class="text-muted small m-0">
+                        Detail manajemen event, peserta, dan pemenang
+                    </p>
+                </div>
+
+                <div class="header-actions">
+                    <button
+                        v-if="!display"
+                        @click="display = !display"
+                        class="btn-modern btn-edit-mode"
+                    >
+                        Edit Event
+                    </button>
+                    <div v-else class="d-flex gap-2">
                         <button
-                            class="btn-content btn-edit"
-                            v-if="!display"
-                            @click="display = !display"
-                        >
-                            Edit
-                        </button>
-                        <button
-                            class="btn-content btn-batal"
-                            v-if="display"
                             @click="reload"
+                            class="btn-modern btn-cancel-mode"
                         >
                             Batal
                         </button>
                         <button
                             @click="updateDetail"
-                            class="btn-content btn-simpan"
-                            v-if="display"
+                            class="btn-modern btn-save-mode"
                         >
-                            Simpan
+                            Simpan Perubahan
                         </button>
                     </div>
-                    <div class="form-wrap mt-3 mb-5">
-                        <div class="mb-3">
-                            <label
-                                for="exampleFormControlInput1"
-                                class="form-label"
-                                >Event Title</label
-                            >
+                </div>
+            </div>
+
+            <ul class="nav nav-pills-modern" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <button
+                        class="nav-link active"
+                        id="detail-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#detail"
+                        type="button"
+                        role="tab"
+                    >
+                        Informasi Utama
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button
+                        class="nav-link"
+                        id="participant-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#peserta"
+                        type="button"
+                        role="tab"
+                    >
+                        Daftar Peserta
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button
+                        class="nav-link"
+                        id="winner-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#pemenang"
+                        type="button"
+                        role="tab"
+                    >
+                        Daftar Pemenang
+                    </button>
+                </li>
+            </ul>
+        </header>
+
+        <div class="tab-content mt-4" id="myTabContent">
+            <div class="tab-pane fade show active" id="detail" role="tabpanel">
+                <div v-if="dataEvent.event" class="info-grid">
+                    <div class="form-card shadow-sm">
+                        <div v-if="!display" class="edit-overlay"></div>
+                        <h6 class="fw-bold mb-4">Pengaturan Dasar</h6>
+
+                        <div class="mb-4">
+                            <label class="custom-label">Judul Event</label>
                             <input
                                 v-model="eventTitle"
-                                type="email"
-                                class="form-control"
-                                id="exampleFormControlInput1"
+                                type="text"
+                                class="form-control-modern"
+                                :readonly="!display"
                             />
                         </div>
-                        <div class="mb-3">
-                            <label
-                                for="exampleFormControlTextarea1"
-                                class="form-label"
-                                >Event Description</label
-                            >
+
+                        <div class="mb-4">
+                            <label class="custom-label">Deskripsi</label>
                             <textarea
                                 v-model="eventDescription"
-                                class="form-control"
-                                id="exampleFormControlTextarea1"
-                                rows="2"
+                                class="form-control-modern"
+                                rows="4"
+                                :readonly="!display"
                             ></textarea>
                         </div>
+
                         <FormEditBG
                             :image="dataEvent.event.image_url"
                             :display="display"
                             v-model:updateBG="updateBG"
                         />
                     </div>
-                    <span class="form-label d-block ms-5 mb-3"
-                        >Hadiah Event</span
-                    >
-                    <FormEditIMG
-                        :display="display"
-                        :dataPrizes="dataEvent.event.prizes"
-                        v-model:updatePrize="updatePrize"
-                        v-model:loadPrize="loadPrize"
-                    />
+
+                    <div class="prize-card shadow-sm">
+                        <h6 class="fw-bold mb-4">Hadiah & Inventori</h6>
+                        <FormEditIMG
+                            :display="display"
+                            :dataPrizes="dataEvent.event.prizes"
+                            v-model:updatePrize="updatePrize"
+                            v-model:loadPrize="loadPrize"
+                        />
+                    </div>
                 </div>
             </div>
-            <div
-                class="tab-pane fade"
-                id="peserta"
-                role="tabpanel"
-                aria-labelledby="participant-tab"
-            >
-                <div class="box-content">
-                    <span id="title">Data Peserta</span>
-                    <div class="d-flex justify-content-end pe-5 me-5">
+            <div class="tab-pane fade" id="peserta" role="tabpanel">
+                <div class="table-card shadow-sm">
+                    <div
+                        class="d-flex justify-content-between align-items-center mb-4 px-2"
+                    >
+                        <h6 class="fw-bold m-0">Manajemen Peserta</h6>
+
                         <button
-                            class="btn-export"
+                            v-if="participantList.length > 0"
+                            class="btn-export-modern"
                             @click="exportPdf(participantList)"
                         >
-                            <IconFileTypePdf size="20" stroke="1.5" />Export
+                            <IconFileTypePdf size="18" />
+                            <span>Export PDF</span>
                         </button>
                     </div>
-                    <div class="table-container">
-                        <div class="row table-header grid-table">
-                            <div>No</div>
-                            <div>Nama Peserta</div>
-                            <div>Nik</div>
-                            <div>No HP</div>
-                            <div>Alamat</div>
-                            <div>Kupon</div>
-                            <div>Status</div>
-                        </div>
-                        <div
-                            class="row table-row grid-table"
-                            v-for="(peserta, index) in participantList"
-                            :key="index"
-                        >
-                            <div>{{ index + 1 }}</div>
-                            <div>
-                                {{ peserta.participant.fullname }}
-                            </div>
-                            <div>
-                                {{ peserta.participant.nik }}
-                            </div>
-                            <div>
-                                {{ peserta.participant.phone_number }}
-                            </div>
-                            <div>
-                                {{ peserta.participant.address }}
-                            </div>
-                            <div>
-                                {{ peserta.coupon_code }}
-                            </div>
-                            <!-- <div>
-                                {{ peserta.status }}
-                            </div> -->
-                            <div>
-                                <span class="d-block">{{
-                                    peserta.status
-                                }}</span>
-                                <div
-                                    class="form-check form-switch d-flex justify-content-center"
+
+                    <div
+                        v-if="participantList.length > 0"
+                        class="modern-table-wrapper"
+                    >
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Peserta</th>
+                                    <th>Nik</th>
+                                    <th>No HP</th>
+                                    <th>Alamat</th>
+                                    <th>Kupon</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(peserta, index) in participantList"
+                                    :key="index"
                                 >
-                                    <input
-                                        class="form-check-input"
-                                        type="checkbox"
-                                        :id="'switch-' + index"
-                                        :checked="peserta.status === 'active'"
-                                        @change="updateStatus(index)"
-                                    />
-                                </div>
-                            </div>
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ peserta.participant.fullname }}</td>
+                                    <td>{{ peserta.participant.nik }}</td>
+                                    <td>
+                                        {{ peserta.participant.phone_number }}
+                                    </td>
+                                    <td>{{ peserta.participant.address }}</td>
+                                    <td>{{ peserta.coupon_code }}</td>
+                                    <td>
+                                        <span class="d-block text-center">{{
+                                            peserta.status
+                                        }}</span>
+                                        <div
+                                            class="form-check form-switch d-flex justify-content-center"
+                                        >
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                :id="'switch-' + index"
+                                                :checked="
+                                                    peserta.status === 'active'
+                                                "
+                                                @change="updateStatus(index)"
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div v-else class="empty-state-wrapper">
+                        <div class="empty-icon-box">
+                            <IconUserFilled
+                                size="48"
+                                class="text-muted opacity-25"
+                            />
                         </div>
+                        <h5>Belum Ada Peserta</h5>
+                        <p>
+                            Klik tombol launching di halaman daftar event untuk
+                            mulai menerima pendaftaran.
+                        </p>
                     </div>
                 </div>
             </div>
-            <div
-                class="tab-pane fade"
-                id="pemenang"
-                role="tabpanel"
-                aria-labelledby="winner-tab"
-            >
-                <div class="box-content">
-                    <span id="title">Data Pemenang</span>
-                    <div class="d-flex justify-content-end pe-5 me-5">
+            <div class="tab-pane fade" id="pemenang" role="tabpanel">
+                <div class="table-card shadow-sm">
+                    <div
+                        class="d-flex justify-content-between align-items-center mb-4 px-2"
+                    >
+                        <h6 class="fw-bold m-0">Daftar Pemenang Beruntung</h6>
+
                         <button
-                            class="btn-export"
+                            v-if="winnerList.length > 0"
+                            class="btn-export-modern"
                             @click="exportPdf(winnerList)"
                         >
-                            <IconFileTypePdf size="20" stroke="1.5" />Export
+                            <IconFileTypePdf size="18" />
+                            <span>Export PDF</span>
                         </button>
                     </div>
-                    <div class="table-container">
-                        <div class="row table-header grid-table">
-                            <div>No</div>
-                            <div>Nama Peserta</div>
-                            <div>Nik</div>
-                            <div>No HP</div>
-                            <div>Alamat</div>
-                            <div>Kupon</div>
-                            <div>Haidah</div>
+
+                    <div
+                        v-if="winnerList.length > 0"
+                        class="modern-table-wrapper"
+                    >
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Peserta</th>
+                                    <th>Nik</th>
+                                    <th>No HP</th>
+                                    <th>Alamat</th>
+                                    <th>Kupon</th>
+                                    <th>Hadiah</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(pemenang, index) in winnerList"
+                                    :key="index"
+                                >
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ pemenang.name }}</td>
+                                    <td>{{ pemenang.nik }}</td>
+                                    <td>{{ pemenang.phone_number }}</td>
+                                    <td>{{ pemenang.address }}</td>
+                                    <td>{{ pemenang.coupon_code }}</td>
+                                    <td>{{ pemenang.prize_name }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div v-else class="empty-state-wrapper">
+                        <div class="empty-icon-box prize-theme">
+                            <IconGiftFilled
+                                size="48"
+                                class="text-muted opacity-25"
+                            />
                         </div>
-                        <div
-                            class="row table-row grid-table"
-                            v-for="(peserta, index) in winnerList"
-                            :key="index"
-                        >
-                            <div>{{ index + 1 }}</div>
-                            <div>{{ peserta.fullname }}</div>
-                            <div>{{ peserta.nik }}</div>
-                            <div>{{ peserta.phone_number }}</div>
-                            <div>{{ peserta.address }}</div>
-                            <div>{{ peserta.coupon_code }}</div>
-                            <div>{{ peserta.prize_name }}</div>
-                        </div>
+                        <h5>Belum Ada Pemenang</h5>
+                        <p>
+                            Lakukan pengundian di halaman Pengundian untuk
+                            menentukan pemenang event ini.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -460,152 +500,213 @@ watch(
 </template>
 
 <style scoped>
-.nav-link {
-    color: rgb(6, 160, 78);
-    font-weight: 500;
-}
-.tab-content {
-    min-height: 100vh;
-    background-color: #ffffff;
+.detail-container {
+    padding: 10px;
 }
 
-.box-content {
-    padding: 1%;
-}
-
-.layout-disable {
-    position: absolute;
-    z-index: 1;
-    width: 80%;
-    height: 100%;
-    margin-top: 5%;
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.top-content {
-    width: 100%;
+/* Tab Modern Styling */
+.nav-pills-modern {
     display: flex;
-    align-items: flex-end;
-}
-#title {
-    width: 70%;
-    font-size: 2em;
-    font-weight: bolder;
-    margin-left: 1%;
-}
-
-.btn-content {
-    width: 7%;
-    padding: 0.2em 0;
-    margin-left: 1em;
-    border-radius: 5px;
-    color: white;
-    font-weight: 700;
+    gap: 10px;
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 14px;
+    width: fit-content;
     border: none;
-    transition: background 0.3s ease, transform 0.2s ease;
 }
 
-.btn-edit {
-    background-color: rgb(214, 132, 10);
-}
-.btn-edit:active {
-    background-color: rgb(237, 166, 59);
-    transform: scale(0.9);
-}
-.btn-batal {
-    background-color: rgb(159, 41, 11);
-}
-.btn-batal:active {
-    background-color: rgb(198, 70, 38);
-    transform: scale(0.9);
-}
-.btn-simpan {
-    background-color: rgb(46, 49, 245);
-}
-.btn-simpan:active {
-    background-color: rgb(96, 99, 246);
-    transform: scale(0.9);
-}
-
-.btn-export {
-    background-color: #e63946;
-    color: whitesmoke;
-    font-weight: bold;
-    border-radius: 10px;
-    border: 1px solid rgb(129, 129, 129);
-    padding: 0.2em 0.5em;
-    display: block;
-    position: relative;
-    right: auto;
-}
-
-.btn-export:hover {
-    background-color: #d62839;
-}
-
-.btn-export:active {
-    background-color: #b71c32;
-    transform: scale(0.95);
-}
-
-.form-wrap {
-    width: 70%;
-    margin-left: 5%;
-}
-
-.form-label {
+.nav-pills-modern .nav-link {
+    border: none;
+    background: transparent;
+    color: #64748b;
     font-weight: 600;
-    color: rgb(81, 80, 80);
-}
-
-/* STYLE TABLE PESERTA */
-
-.table-container {
-    width: 90%;
-    margin: 1.5em auto;
-    background: #fff;
+    padding: 8px 20px;
     border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    font-family: "Segoe UI", sans-serif;
+    transition: all 0.3s;
 }
 
-.grid-table {
-    display: grid;
-    grid-template-columns:
-        0.5fr /* No */
-        2fr /* Nama Peserta */
-        1.5fr /* NIK */
-        1fr /* No HP */
-        2fr /* Alamat */
-        1fr /* Kupon */
-        1fr; /* Hadiah */
-    padding: 0.75em 1em;
-    align-items: center;
-    text-align: center;
-    gap: 0.5em;
+.nav-pills-modern .nav-link.active {
+    background: #ffffff;
+    color: #0e8e77;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-.table-header {
-    /* background-color: #0d47a1; */
-    background-color: rgb(0, 110, 92);
+/* Button & Actions */
+.btn-modern {
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-edit-mode {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+.btn-cancel-mode {
+    background: #f1f5f9;
+    color: #64748b;
+}
+.btn-save-mode {
+    background: #0e8e77;
     color: white;
-    font-weight: bold;
-    font-size: 0.95em;
-    border-bottom: 2px solid rgb(0, 110, 102);
+    box-shadow: 0 4px 12px rgba(14, 142, 119, 0.2);
 }
 
-.table-row:nth-child(even) {
-    background-color: #f9f9f9;
+.btn-export-modern {
+    background: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fee2e2;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.table-row:hover {
-    background-color: #f1f7ff;
-    transition: background 0.2s ease;
+/* Cards & Layout */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
 }
 
-.table-row div {
-    font-size: 0.92em;
-    color: #000000;
+.form-card,
+.table-card,
+.prize-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    border: 1px solid #edf2f7;
+}
+
+.edit-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    z-index: 5;
+    border-radius: 20px;
+    cursor: not-allowed;
+}
+
+/* Modern Inputs */
+.form-control-modern {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: #0e8e77;
+    background: white;
+}
+
+.custom-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* Table Styling */
+.modern-table-wrapper {
+    overflow-x: auto;
+}
+
+.table thead th {
+    background: #f8fafc;
+    border: none;
+    padding: 16px;
+    color: #64748b;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.table tbody td {
+    padding: 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.coupon-badge {
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: 700;
+    color: #0e8e77;
+}
+
+.status-pill {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+.status-pill.active {
+    background: #dcfce7;
+    color: #166534;
+}
+.status-pill.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.extra-small {
+    font-size: 0.7rem;
+}
+
+/* Styling Empty State */
+.empty-state-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-icon-box {
+    width: 100px;
+    height: 100px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    border: 2px dashed #e2e8f0;
+}
+
+.empty-icon-box.prize-theme {
+    background: #fffbeb; /* Kuning soft untuk hadiah */
+    border-color: #fef3c7;
+}
+
+.empty-state-wrapper h5 {
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.empty-state-wrapper p {
+    color: #64748b;
+    max-width: 400px;
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 </style>

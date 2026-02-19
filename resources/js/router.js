@@ -28,7 +28,17 @@ const routes = [
                 name: "Undi",
                 component: () => import("./pages/Undi.vue"),
             },
+            {
+                path: "/users",
+                name: "users",
+                component: () => import("./pages/Users.vue"),
+            },
         ],
+    },
+    {
+        path: "/test",
+        name: "test",
+        component: () => import("./pages/TestLayout.vue"),
     },
     {
         path: "/:catchall(.*)*",

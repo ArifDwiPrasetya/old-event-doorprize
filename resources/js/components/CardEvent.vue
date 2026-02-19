@@ -12,6 +12,7 @@ import { defineProps, defineEmits, ref } from "vue";
 const emit = defineEmits(["updateStatus", "delete"]);
 
 const { dataEvent: event } = defineProps(["dataEvent"]);
+console.log(event);
 const router = useRouter();
 async function toDetail() {
     router.push(`/event/detail/${event.id}`);
@@ -71,175 +72,235 @@ function confirmDelete(callback) {
 </script>
 
 <template>
-    <div class="card">
-        <div class="btn-wrap">
-            <button
-                v-if="event.status === 'pending'"
-                class="btn-status pending"
-                @click="updateStatus"
-            >
-                Launching
-            </button>
-            <button
-                v-else-if="event.status === 'onGoing'"
-                class="btn-status onGoing"
-                @click="updateStatus"
-            >
-                End Event
-            </button>
-            <button v-else class="btn-status ended">Event Has Ended</button>
+    <div class="event-card-modern" :class="event.status">
+        <div class="image-container">
+            <div class="card-badges">
+                <span class="status-badge" :class="event.status">
+                    {{ event.status === "onGoing" ? "Active" : event.status }}
+                </span>
+            </div>
 
-            <button
-                v-if="event.status !== 'onGoing'"
-                class="btn-trash"
-                @click="confirmDelete(deleteEvent)"
-            >
-                <IconTrash size="24" stroke="1.5" color="whitesmoke" />
-            </button>
+            <div class="action-overlay">
+                <button
+                    v-if="event.status !== 'onGoing'"
+                    class="btn-icon-glass delete"
+                    @click="confirmDelete(deleteEvent)"
+                >
+                    <IconTrash size="18" />
+                </button>
+            </div>
+
+            <img
+                :src="event.image_url"
+                alt="background event"
+                class="card-img-top"
+            />
         </div>
-        <img :src="event.image_url" alt="background event" />
-        <div class="card-content">
-            <span id="title" @click="toDetail">&nbsp;{{ event.title }}</span>
-            <span id="info">
-                <IconUserFilled size="20" stroke="1.5" />
-                {{ event.registrations.length }} Peserta &nbsp;|&nbsp;
-                <IconGiftFilled size="20" stroke="1.5" />
-                {{ event.prizes.length }} Jenis Hadiah
-            </span>
-            <span id="info" class="mt-2">
-                <IconCalendarWeekFilled size="20" stroke="1.5" />
-                Dibuat :
-                {{
-                    new Date(event.created_at).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                    })
-                }}
-            </span>
+
+        <div class="card-body">
+            <h6 class="event-title" @click="toDetail">{{ event.title }}</h6>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <IconUserFilled size="14" class="text-primary-teal" />
+                    <span>{{ event.registrations.length }} Peserta</span>
+                </div>
+                <div class="stat-item">
+                    <IconGiftFilled size="14" class="text-primary-teal" />
+                    <span>{{ event.prizes.length }} Hadiah</span>
+                </div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="date-info">
+                    <IconCalendarWeekFilled size="14" />
+                    <span>{{
+                        new Date(event.created_at).toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                        })
+                    }}</span>
+                </div>
+
+                <button
+                    v-if="event.status === 'pending'"
+                    class="btn-action-primary"
+                    @click="updateStatus"
+                >
+                    Launch
+                </button>
+                <button
+                    v-else-if="event.status === 'onGoing'"
+                    class="btn-action-danger"
+                    @click="updateStatus"
+                >
+                    Selesaikan
+                </button>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.card {
-    width: 100%;
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    background-color: #ffffff;
+.event-card-modern {
+    background: #ffffff;
+    border-radius: 16px;
     overflow: hidden;
-    margin: 0.5em auto;
+    border: 1px solid #f1f5f9;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.event-card-modern:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.1);
+}
+
+.image-container {
     position: relative;
-    transition: transform 0.2s ease;
+    height: 140px;
+    overflow: hidden;
 }
 
-.card:hover {
-    transform: translateY(-3px);
-}
-
-.btn-wrap {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5em 1em;
-    position: absolute;
-    top: 0.5em;
-    left: 0;
+.card-img-top {
     width: 100%;
-    z-index: 1;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
 }
 
-.btn-status {
+.event-card-modern:hover .card-img-top {
+    transform: scale(1.1);
+}
+
+.card-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+}
+
+.status-badge.pending {
+    background: rgba(245, 158, 11, 0.9);
     color: white;
-    font-size: 0.8em;
-    padding: 0.3em 0.8em;
-    border-radius: 0.4em;
-    border: none;
-    font-weight: 600;
-    cursor: pointer;
 }
-.pending {
-    background-color: rgba(172, 255, 47, 0.491);
-    border: 1px solid greenyellow;
+.status-badge.onGoing {
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
 }
-.pending:hover {
-    background-color: rgba(172, 255, 47, 0.776);
+.status-badge.ended {
+    background: rgba(100, 116, 139, 0.9);
+    color: white;
 }
-.onGoing {
-    background-color: rgba(255, 92, 47, 0.685);
-    border: 1px solid rgb(228, 43, 10);
+
+.action-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
 }
-.onGoing:hover {
-    background-color: rgba(255, 92, 47, 0.874);
-}
-.ended {
-    background-color: rgba(100, 101, 99, 0.9);
-    border: 1px solid rgb(203, 206, 199);
-    cursor: default;
-}
-.btn-trash {
-    background-color: rgba(188, 23, 23, 0.8);
-    border: none;
-    border-radius: 50%;
-    padding: 0.4em;
+
+.btn-icon-glass {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: black;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.2s;
+}
+
+.btn-icon-glass.delete:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: white;
+}
+
+.card-body {
+    padding: 16px;
+}
+
+.event-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #1e293b;
+    margin-bottom: 12px;
     cursor: pointer;
-}
-.btn-trash:hover {
-    background-color: rgba(238, 57, 7, 0.8);
-}
-
-img {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    border-top-left-radius: 0.75rem;
-    border-top-right-radius: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.card-content {
+.stats-row {
     display: flex;
-    flex-direction: column;
-    padding: 1em;
-    padding-top: 0.5em;
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
-#title {
-    font-weight: bold;
-    font-size: 1.1em;
-    margin-bottom: 0.3em;
-}
-#title:hover {
-    cursor: pointer;
-}
-#info {
-    font-size: 0.85em;
-    font-weight: 600;
-    color: #555;
+.stat-item {
     display: flex;
     align-items: center;
-    gap: 0.4em;
-}
-#info:hover {
-    cursor: default;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
 }
 
-@media (min-width: 1440px) {
-    .card {
-        height: 350px;
-    }
-    img {
-        height: 200px;
-    }
-    #title {
-        font-size: 1.8em;
-        margin: 0.5em;
-    }
-    #info {
-        font-size: 1em;
-        margin: 0 1.5em;
-    }
+.text-primary-teal {
+    color: #0e8e77;
+}
+
+.divider {
+    margin: 12px 0;
+    border-color: #f1f5f9;
+    opacity: 1;
+}
+
+.date-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+}
+
+.btn-action-primary {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 0.2s;
+}
+
+.btn-action-primary:hover {
+    background: #0369a1;
+    color: white;
+}
+
+.btn-action-danger {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 </style>

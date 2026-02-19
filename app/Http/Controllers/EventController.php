@@ -60,7 +60,7 @@ class EventController extends Controller
                 ->toMediaCollection('background');
         } else {
             // Gunakan default background jika tidak ada
-            $event->addMedia(storage_path('app/public/defaults/defaultBG.png'))
+            $event->addMedia(storage_path('app/public/defaultBG.png'))
                 ->preservingOriginal()
                 ->toMediaCollection('background');
         }

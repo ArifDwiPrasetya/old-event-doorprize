@@ -1,12 +1,17 @@
 <script setup>
 import axios from "../axios";
-
+import { defineProps } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import {
     IconGiftFilled,
     IconSquareAsteriskFilled,
     IconLogout,
+    IconUsers,
+    IconConfetti,
+    IconLayoutDashboard,
 } from "@tabler/icons-vue";
+
+const { role } = defineProps(["role"]);
 
 const router = useRouter();
 async function logout() {
@@ -14,21 +19,50 @@ async function logout() {
     router.push("/login");
 }
 </script>
+
 <template>
     <aside class="sidebar">
-        <div class="sidebar-title">Admin Side</div>
-        <nav class="nav flex-column mt-3">
-            <RouterLink class="link" active-class="active" to="/event">
-                <IconSquareAsteriskFilled size="24" stroke="1.5" />
-                &nbsp;Event
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <IconGiftFilled size="28" color="#0e8e77" />
+            </div>
+            <span class="brand-text">EVENT<span>PRIZE</span></span>
+        </div>
+
+        <nav class="nav flex-column mt-4 px-3 gap-2">
+            <RouterLink
+                class="nav-link-custom"
+                active-class="active"
+                to="/event"
+            >
+                <IconSquareAsteriskFilled class="icon" size="22" />
+                <span>Manajemen Event</span>
             </RouterLink>
-            <RouterLink class="link" active-class="active" to="/undi">
-                <IconGiftFilled size="24" stroke="1.5" />
-                &nbsp;Pengundian
+
+            <RouterLink
+                class="nav-link-custom"
+                active-class="active"
+                to="/undi"
+            >
+                <IconConfetti class="icon" size="22" />
+                <span>Pengundian</span>
             </RouterLink>
-            <button @click="logout" class="link btn-logout">
-                <IconLogout size="24" stroke="1.5" />
-                &nbsp;Logout
+
+            <RouterLink
+                v-if="role === 'superadmin'"
+                class="nav-link-custom"
+                active-class="active"
+                to="/users"
+            >
+                <IconUsers class="icon" size="22" />
+                <span>Manajemen Users</span>
+            </RouterLink>
+
+            <div class="spacer"></div>
+
+            <button @click="logout" class="nav-link-custom btn-logout mt-auto">
+                <IconLogout class="icon" size="22" />
+                <span>Logout</span>
             </button>
         </nav>
     </aside>
@@ -37,59 +71,105 @@ async function logout() {
 <style scoped>
 .sidebar {
     background-color: #ffffff;
-    color: rgb(0, 110, 102);
-    /* width: 220px; */
     height: 100vh;
-    flex: 0 0 220px;
-    padding-top: 0.5em;
-    border-right: 1px solid rgba(20, 166, 159, 0.128);
+    flex: 0 0 260px;
+    border-right: 1px solid #edf2f7;
+    display: flex;
+    flex-direction: column;
 }
 
-.sidebar-title {
-    font-size: 1.8rem;
-    font-weight: 900;
-    font-style: italic;
-    text-align: center;
-    color: rgb(0, 110, 102);
-    letter-spacing: 2px; /* Jarak antar huruf */
-    text-decoration: underline;
-    text-underline-offset: 6px; /* Jarak antara teks dan underline */
-    text-decoration-thickness: 2px; /* Ketebalan underline */
-}
-
-.link {
-    color: rgb(0, 110, 102);
-    border-left: 4px solid transparent;
-    padding: 0.5rem;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+.sidebar-brand {
+    padding: 2rem 1.5rem;
     display: flex;
     align-items: center;
+    gap: 12px;
+}
+
+.brand-text {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: 1px;
+}
+
+.brand-text span {
+    color: #0e8e77;
+}
+
+.nav-link-custom {
+    color: #64748b;
+    padding: 12px 16px;
+    border-radius: 12px; /* Membuat menu lonjong */
+    display: flex;
+    align-items: center;
+    gap: 12px;
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    background: transparent;
+    text-align: left;
 }
 
-.active:hover {
-    background-color: rgb(110, 186, 172, 0.2);
-    border-left: 4px solid #0e8e77;
+.nav-link-custom:hover {
+    background-color: #f1f5f9;
+    color: #0e8e77;
 }
 
-.active {
-    background-color: rgb(110, 186, 172, 0.2);
-    border-left: 4px solid #0e8e77;
+.nav-link-custom.active {
+    background-color: #0e8e77;
+    color: #ffffff;
+    box-shadow: 0 10px 15px -3px rgba(14, 142, 119, 0.25);
 }
 
 .btn-logout {
-    background-color: #ffffff;
-    border: none;
-    border-left: 4px solid transparent;
+    color: #ef4444; /* Warna merah untuk logout agar kontras */
+    margin-bottom: 2rem;
+}
+
+.btn-logout:hover {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.spacer {
+    flex-grow: 1;
 }
 
 @media (min-width: 1440px) {
     .sidebar {
         flex: 0 0 300px;
     }
-    .link {
-        font-size: 1.3em;
-    }
+}
+
+/* Update pada SideBar.vue */
+.sidebar {
+    background-color: #0f172a;
+    height: 100vh; /* Tetap kunci setinggi layar */
+    color: #ffffff;
+    border-right: none;
+    flex: 0 0 260px;
+    display: flex;
+    flex-direction: column;
+    z-index: 20; /* Lebih tinggi dari header */
+}
+
+.brand-text {
+    color: #ffffff;
+}
+
+.nav-link-custom {
+    color: #94a3b8; /* Abu-abu redup untuk menu tidak aktif */
+}
+
+.nav-link-custom:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+}
+
+.nav-link-custom.active {
+    background-color: #0e8e77;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(14, 142, 119, 0.4);
 }
 </style>

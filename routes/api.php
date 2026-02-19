@@ -3,6 +3,7 @@
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\PrizeWinnerController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ExportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,13 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::post('/prize-winners/{id}', [PrizeWinnerController::class, 'storeWinners']);
 
-
     Route::post('/export-peserta', [ExportController::class, 'exportPDF']);
+
+    // Route KHUSUS Superadmin
+    Route::middleware(['can:superadmin-only'])->group(function () {
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::put('/users/{id}', [UserController::class, 'update']);
+        Route::delete('/users/{id}', [UserController::class, 'destroy']);
+    });
 });

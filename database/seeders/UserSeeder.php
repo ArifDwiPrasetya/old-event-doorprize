@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -11,6 +12,7 @@ class UserSeeder extends Seeder
     {
         User::create([
             'username' => 'superadmin',
+            'email' => null,
             'password' => Hash::make('12345'),
             'role'     => 'superadmin',
         ]);

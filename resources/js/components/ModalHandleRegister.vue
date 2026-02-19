@@ -1,44 +1,14 @@
-<template>
-    <dialog ref="modal" class="custom-modal">
-        <div class="modal-card">
-            <!-- Emoji Header -->
-            <div class="confetti">🎉🎊🎈</div>
-
-            <!-- Title -->
-            <h1
-                v-if="registerResult.message == 'Sudah terdaftar'"
-                class="modal-title"
-            >
-                {{ registerResult.fullname }} 🎉
-            </h1>
-            <h1 v-else class="modal-title">
-                Selamat {{ registerResult.fullname }}! 🎉
-            </h1>
-
-            <!-- Description -->
-            <p class="modal-text">Anda telah terdaftar dalam event ini!</p>
-
-            <!-- Kupon -->
-            <div class="coupon-box">
-                Kode Kupon: <span>{{ registerResult.coupon_code }}</span>
-            </div>
-            <p class="info">*Silahkan <b>screenshot</b> kode kupon anda</p>
-            <!-- Tombol -->
-            <button @click="close">Tutup</button>
-        </div>
-    </dialog>
-</template>
-
 <script setup>
 import { ref } from "vue";
 
 const modal = ref(null);
-const registerResult = ref([]);
+const registerResult = ref(null);
 
 const open = (data) => {
     registerResult.value = data;
     modal.value?.showModal();
 };
+
 const close = () => {
     modal.value?.close();
 };
@@ -46,124 +16,206 @@ const close = () => {
 defineExpose({ open });
 </script>
 
+<template>
+    <dialog ref="modal" class="custom-modal">
+        <div v-if="registerResult" class="ticket-card shadow-lg">
+            <div class="ticket-edge-top"></div>
+
+            <div class="ticket-body">
+                <div class="confetti-icon">🎊</div>
+
+                <h2 class="visitor-name">
+                    {{
+                        registerResult.message === "Sudah terdaftar"
+                            ? ""
+                            : "Selamat, "
+                    }}
+                    <span>{{ registerResult.fullname }}!</span>
+                </h2>
+
+                <p class="status-text">
+                    {{
+                        registerResult.message === "Sudah terdaftar"
+                            ? "Anda sudah terdaftar sebelumnya"
+                            : "Registrasi Berhasil"
+                    }}
+                </p>
+
+                <div class="ticket-divider">
+                    <div class="hole left"></div>
+                    <div class="line"></div>
+                    <div class="hole right"></div>
+                </div>
+
+                <div class="coupon-section">
+                    <label>KODE KUPON UNDIAN</label>
+                    <div class="coupon-code">
+                        {{ registerResult.coupon_code }}
+                    </div>
+                </div>
+
+                <div class="instruction-box">
+                    <p>
+                        📸 Silahkan <b>Screenshot</b> layar ini sebagai bukti
+                        pendaftaran anda.
+                    </p>
+                </div>
+
+                <button @click="close" class="btn-ticket-close">
+                    OKE, SAYA MENGERTI
+                </button>
+            </div>
+
+            <div class="ticket-edge-bottom"></div>
+        </div>
+    </dialog>
+</template>
+
 <style scoped>
-/* backdrop blur */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap");
+
 dialog::backdrop {
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(6px);
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
 }
 
-/* modal container */
 .custom-modal {
     padding: 0;
     border: none;
     background: transparent;
-    animation: fadeIn 0.3s ease;
+    overflow: visible;
+    font-family: "Plus Jakarta Sans", sans-serif;
 }
 
-.modal-card {
+.ticket-card {
     background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    max-width: 400px;
-    width: 100%;
-    margin: auto;
-    font-family: "Segoe UI", sans-serif;
+    width: 380px;
+    max-width: 95vw;
+    border-radius: 24px;
+    overflow: hidden;
     position: relative;
+    animation: ticketPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* confetti section */
-.confetti {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
+.ticket-body {
+    padding: 40px 30px;
+    text-align: center;
 }
 
-/* title style */
-.modal-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #16a34a; /* Tailwind green-600 */
-    margin-bottom: 0.5rem;
+.confetti-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
 }
 
-/* description text */
-.modal-text {
-    font-size: 1.3rem;
-    color: #333;
-    margin-bottom: 1.5rem;
+.visitor-name {
+    font-size: 1.2rem;
+    color: #475569;
+    margin-bottom: 5px;
 }
 
-.info {
-    font-size: 1rem;
-    color: #f40b0bc5;
+.visitor-name span {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #1e293b;
 }
 
-/* kupon box */
-.coupon-box {
-    font-size: 1.5rem;
-    font-family: monospace;
-    background: #f3f4f6; /* Tailwind gray-100 */
-    border: 1px dashed #d1d5db;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    margin-bottom: 1.5rem;
-    color: #1f2937; /* Tailwind gray-800 */
-}
-
-.coupon-box span {
-    font-weight: bold;
-    color: #111827; /* Tailwind gray-900 */
-}
-
-/* close button */
-button {
-    background-color: #16a34a;
-    padding: 0.5rem 1.25rem;
-    border-radius: 0.375rem;
-    font-size: 1rem;
+.status-text {
     font-weight: 600;
+    color: #0e8e77;
+    margin-bottom: 30px;
+}
+
+/* Ticket Divider Styling */
+.ticket-divider {
+    position: relative;
+    height: 20px;
+    margin: 0 -30px 30px -30px;
+    display: flex;
+    align-items: center;
+}
+
+.ticket-divider .line {
+    width: 100%;
+    height: 2px;
+    border-top: 2px dashed #e2e8f0;
+}
+
+.ticket-divider .hole {
+    width: 30px;
+    height: 30px;
+    background: rgba(15, 23, 42, 1); /* Harus sama dengan warna backdrop */
+    border-radius: 50%;
+    position: absolute;
+}
+
+.ticket-divider .left {
+    left: -15px;
+}
+.ticket-divider .right {
+    right: -15px;
+}
+
+/* Coupon Section */
+.coupon-section label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.coupon-code {
+    font-family: "Monaco", monospace;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #0e8e77;
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 16px;
+    letter-spacing: 5px;
+    margin-bottom: 25px;
+}
+
+.instruction-box {
+    background: #fffbeb;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #fef3c7;
+    margin-bottom: 30px;
+}
+
+.instruction-box p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #92400e;
+}
+
+.btn-ticket-close {
+    width: 100%;
+    background: #1e293b;
+    color: white;
     border: none;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+    padding: 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: all 0.3s;
 }
 
-button:hover {
-    background-color: #15803d;
+.btn-ticket-close:hover {
+    background: #0f172a;
+    transform: translateY(-2px);
 }
 
-@keyframes fadeIn {
+@keyframes ticketPop {
     from {
         opacity: 0;
-        transform: scale(0.98);
+        transform: translateY(50px) scale(0.9);
     }
     to {
         opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@media (max-width: 480px) {
-    .modal-card {
-        padding: 1.25rem;
-        font-size: 0.95rem;
-    }
-
-    .modal-title {
-        font-size: 1.5rem;
-    }
-    .modal-text {
-        font-size: 1rem;
-    }
-
-    .coupon-box {
-        font-size: 1.5rem;
-        padding: 0.75rem;
-    }
-
-    .btn-close {
-        width: 100%;
+        transform: translateY(0) scale(1);
     }
 }
 </style>
